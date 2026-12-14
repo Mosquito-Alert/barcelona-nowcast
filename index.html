@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- While the site is a preview: kept out of search engines (remove with "preview_html" in assets/i18n.js). -->
+<meta name="robots" content="noindex">
+<title>Barcelona mosquito nowcast</title>
+<meta name="description" content="Daily estimates of the activity of the tiger mosquito in Barcelona, for the city and its neighbourhoods.">
+<link rel="stylesheet" href="assets/portal.css">
+</head>
+<body>
+<main>
+  <h1 data-i18n="city.title"></h1>
+  <p class="lede" data-i18n="city.lede"></p>
+  <p class="status" id="status"></p>
+  <div class="controls" id="year-control" hidden>
+    <label class="control"><span data-i18n="w.year"></span><select id="year"></select></label>
+  </div>
+  <section class="tiles" id="tiles" aria-live="polite"></section>
+  <section class="chart-block">
+    <h2 id="catch-title"></h2>
+    <p class="sub" id="catch-sub"></p>
+    <div class="chart" id="chart-catch"></div>
+  </section>
+  <section class="chart-block">
+    <h2 id="presence-title"></h2>
+    <p class="sub" data-i18n="chart.sub"></p>
+    <div class="chart" id="chart-presence"></div>
+    <p class="note" data-i18n="typical_year"></p>
+  </section>
+  <section class="prose">
+    <h2 data-i18n="read.title"></h2>
+    <p data-i18n-html="read.catch_html"></p>
+    <p data-i18n-html="read.presence_html"></p>
+    <p data-i18n-html="read.season_html"></p>
+    <p data-i18n-html="read.more_html"></p>
+  </section>
+</main>
+<noscript><p style="max-width:40rem;margin:2rem auto">This site draws its charts and maps with JavaScript.</p></noscript>
+<script src="assets/vendor/d3.min.js"></script>
+<script src="assets/vendor/plot.umd.min.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/portal.js"></script>
+<script src="assets/city.js"></script>
+</body>
+</html>

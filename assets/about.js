@@ -1,0 +1,41 @@
+/* The about page: the files to download, the newest data of each source, and the recent runs. */
+(function () {
+  "use strict";
+  const P = window.Portal, t = P.t;
+  P.frame("about.html", "about.title");
+
+  Promise.all([P.json("data/latest.json"), P.csv("data/runs.csv")])
+    .then(([latest, runs]) => {
+      P.status(document.getElementById("status"), latest);
+      const years = latest.years;
+      const issue = P.day(latest.issue_date);
+      const issueDir = `archive/as_issued/${P.iso(issue).replace(/-/g, "/")}/`;
+      const files = [["data/series_citywide.csv", "file.series_citywide"]]
+        .concat(years.map((y) => [`data/series_barris_${y}.csv`, "file.series_barris"]))
+        .concat([["data/season.csv", "file.season"]])
+        .concat(years.map((y) => [`data/cells_400m_${y}.csv`, "file.cells"]))
+        .concat([["data/geo/barris.geojson", "file.geo_barris"], ["data/geo/cells_400m.geojson", "file.geo_cells"],
+                 ["data/runs.csv", "file.runs"], [issueDir + "run_record.json", "file.archive"]]);
+      document.getElementById("files").innerHTML = files.map(([href, key]) =>
+        `<dt><a href="${href}">${href.replace(/^data\//, "")}</a></dt><dd>${t(key)}</dd>`).join("");
+
+      document.getElementById("latest-text").innerHTML =
+        t("about.latest_html", { issue: P.fmtDay(latest.issue_date), last: P.fmtDay(latest.last_day) });
+      const inp = latest.inputs || {};
+      const rows = ["weather", "mosquito_alert_reports", "smart_traps", "sampling_effort"]
+        .map((k) => [t("input." + k), inp[k] ? P.fmtDay(inp[k]) : "–"])
+        .concat([[t("input.bg"), t("input.bg.value")]]);
+      document.getElementById("inputs").innerHTML =
+        "<tbody>" + rows.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("") + "</tbody>";
+
+      const recent = runs.slice(0, 30);
+      document.getElementById("runs").innerHTML =
+        `<thead><tr><th>${t("runs.started")}</th><th>${t("runs.outcome")}</th><th>${t("runs.days")}</th><th>${t("runs.note")}</th></tr></thead>` +
+        "<tbody>" + recent.map((r) => {
+          const days = r.days ? t("runs.days.value", { n: r.days, first: P.fmtDayShort(r.first_day), last: P.fmtDay(r.last_day) }) : "";
+          const note = (r.note || "").replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
+          return `<tr><td>${r.started}</td><td>${t("outcome." + r.outcome)}</td><td>${days}</td><td>${note}</td></tr>`;
+        }).join("") + "</tbody>";
+    })
+    .catch(P.fail);
+})();

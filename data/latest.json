@@ -1,0 +1,44 @@
+{
+  "issue_date": "2026-12-14",
+  "last_day": "2026-12-08",
+  "days_in_issue": 2,
+  "years": [2026],
+  "inputs": {
+    "weather": "2026-12-08",
+    "mosquito_alert_reports": "2026-11-20",
+    "smart_traps": "2026-12-14",
+    "sampling_effort": "2026-12-13"
+  },
+  "city": {
+    "date": "2026-12-08",
+    "catch_mean": 0.1189,
+    "catch_q05": 0.07451,
+    "catch_q95": 0.1719,
+    "presence_mean": 0.04374,
+    "presence_q05": 0.03765,
+    "presence_q95": 0.05158
+  },
+  "season": {
+    "year": 2026,
+    "first_day": "2026-01-01",
+    "last_day": "2026-12-08",
+    "complete": true,
+    "provisional": false,
+    "basis": "issued",
+    "started": true,
+    "start": "2026-04-16",
+    "start_expected": null,
+    "ended": true,
+    "end": "2026-11-23",
+    "end_expected": null,
+    "peak": 3.984,
+    "peak_date": "2026-10-04",
+    "threshold": 0.4133
+  },
+  "settings": {
+    "draws": 250,
+    "window_days": 7,
+    "year_terms": "not predicted with, as in the article",
+    "season_climatology": "none: the season rule saw the issued days alone"
+  }
+}

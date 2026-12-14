@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- While the site is a preview: kept out of search engines (remove with "preview_html" in assets/i18n.js). -->
+<meta name="robots" content="noindex">
+<title>Map · Barcelona mosquito nowcast</title>
+<meta name="description" content="Probability of presence of the tiger mosquito in Barcelona by 400 m cell.">
+<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/portal.css">
+</head>
+<body>
+<main>
+  <h1 id="map-title"></h1>
+  <p class="lede" data-i18n="map.lede"></p>
+  <p class="status" id="status"></p>
+  <div class="controls" id="year-control" hidden>
+    <label class="control"><span data-i18n="w.year"></span><select id="year"></select></label>
+  </div>
+  <div class="map tall" id="map"></div>
+  <p class="note" id="map-note"></p>
+  <p class="note" data-i18n="typical_year"></p>
+</main>
+<noscript><p style="max-width:40rem;margin:2rem auto">This site draws its charts and maps with JavaScript.</p></noscript>
+<script src="assets/vendor/d3.min.js"></script>
+<script src="assets/vendor/plot.umd.min.js"></script>
+<script src="assets/vendor/leaflet/leaflet.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/portal.js"></script>
+<script src="assets/map.js"></script>
+</body>
+</html>

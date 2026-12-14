@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- While the site is a preview: kept out of search engines (remove with "preview_html" in assets/i18n.js). -->
+<meta name="robots" content="noindex">
+<title>About and data · Barcelona mosquito nowcast</title>
+<meta name="description" content="How the daily estimates of the tiger mosquito in Barcelona are made, their limits, and the data to download.">
+<link rel="stylesheet" href="assets/portal.css">
+</head>
+<body>
+<main class="prose">
+  <h1 data-i18n="about.title"></h1>
+  <p class="status" id="status"></p>
+
+  <h2 data-i18n="about.what.h"></h2>
+  <p data-i18n-html="about.what_html"></p>
+
+  <h2 data-i18n="about.how.h"></h2>
+  <p data-i18n-html="about.how_html"></p>
+
+  <h2 data-i18n="about.know.h"></h2>
+  <ul>
+    <li data-i18n="about.know.lag"></li>
+    <li data-i18n="about.know.level"></li>
+    <li data-i18n="about.know.issued"></li>
+    <li data-i18n="about.know.season"></li>
+    <li data-i18n="about.know.intervals"></li>
+  </ul>
+
+  <h2 data-i18n="about.data.h"></h2>
+  <p data-i18n-html="about.data_html"></p>
+  <dl class="files" id="files"></dl>
+
+  <h2 data-i18n="about.latest.h"></h2>
+  <p id="latest-text"></p>
+  <div class="table-wrap"><table id="inputs"></table></div>
+  <h3 data-i18n="about.runs.h"></h3>
+  <div class="table-wrap"><table id="runs"></table></div>
+
+  <h2 data-i18n="about.cite.h"></h2>
+  <p data-i18n-html="about.cite_html"></p>
+
+  <h2 data-i18n="about.funding.h"></h2>
+  <p data-i18n-html="about.funding_html"></p>
+</main>
+<noscript><p style="max-width:40rem;margin:2rem auto">This site draws its charts and maps with JavaScript.</p></noscript>
+<script src="assets/vendor/d3.min.js"></script>
+<script src="assets/vendor/plot.umd.min.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/portal.js"></script>
+<script src="assets/about.js"></script>
+</body>
+</html>

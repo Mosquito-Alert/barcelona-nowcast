@@ -1,27 +1,27 @@
 {
-  "issue_date": "2026-12-14",
-  "last_day": "2026-12-08",
-  "days_in_issue": 2,
+  "issue_date": "2026-12-15",
+  "last_day": "2026-12-09",
+  "days_in_issue": 1,
   "years": [2026],
   "inputs": {
-    "weather": "2026-12-08",
+    "weather": "2026-12-09",
     "mosquito_alert_reports": "2026-11-20",
-    "smart_traps": "2026-12-14",
-    "sampling_effort": "2026-12-13"
+    "smart_traps": "2026-12-15",
+    "sampling_effort": "2026-12-14"
   },
   "city": {
-    "date": "2026-12-08",
-    "catch_mean": 0.1189,
-    "catch_q05": 0.07451,
-    "catch_q95": 0.1719,
-    "presence_mean": 0.04374,
-    "presence_q05": 0.03765,
-    "presence_q95": 0.05158
+    "date": "2026-12-09",
+    "catch_mean": 0.113,
+    "catch_q05": 0.07125,
+    "catch_q95": 0.1732,
+    "presence_mean": 0.04852,
+    "presence_q05": 0.04098,
+    "presence_q95": 0.05678
   },
   "season": {
     "year": 2026,
     "first_day": "2026-01-01",
-    "last_day": "2026-12-08",
+    "last_day": "2026-12-09",
     "complete": true,
     "provisional": false,
     "basis": "issued",
@@ -39,6 +39,9 @@
     "draws": 250,
     "window_days": 7,
     "year_terms": "not predicted with, as in the article",
-    "season_climatology": "none: the season rule saw the issued days alone"
+    "season_climatology": {
+      "file": "data/ops/season_climatology_run13.csv",
+      "sha256": "29763225575b9f6627a2ff53fc5ed941bbe06f436b60e8b43f61ebc601f2fffb"
+    }
   }
 }

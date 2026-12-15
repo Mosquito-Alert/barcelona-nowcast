@@ -1,3 +1,4 @@
 issue_date,year,first_day,last_day,days,complete,provisional,basis,started,start,start_expected,ended,end,end_expected,floor,peak,peak_date,threshold
 2026-12-12,2026,2026-01-01,2026-12-06,340,TRUE,FALSE,issued,TRUE,2026-04-16,,TRUE,2026-11-23,,0.01655,3.984,2026-10-04,0.4133
 2026-12-14,2026,2026-01-01,2026-12-08,342,TRUE,FALSE,issued,TRUE,2026-04-16,,TRUE,2026-11-23,,0.01655,3.984,2026-10-04,0.4133
+2026-12-15,2026,2026-01-01,2026-12-09,343,TRUE,FALSE,issued,TRUE,2026-04-16,,TRUE,2026-11-23,,0.01655,3.984,2026-10-04,0.4133

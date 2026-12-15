@@ -28,8 +28,8 @@ window.PORTAL_STRINGS = {
     "status_html": "Estimates for every day to <strong>{last}</strong>, published on {issue}. Updated each morning, they end about six days before the day of publication, with the weather record they need.",
     "typical_year": "Levels are those of a typical year: a year's own level cannot be known while its season is in progress, so it is left out of the estimates. The timing and the differences between places are not affected.",
 
-    "city.title": "Tiger mosquitoes in Barcelona: the daily nowcast",
-    "city.lede": "Daily estimates of the activity of the tiger mosquito (Aedes albopictus) across the city, from smart traps, the citizen science of Mosquito Alert and conventional traps combined.",
+    "city.title": "Tiger mosquitoes in Barcelona: Daily nowcast",
+    "city.lede": "Daily estimates of Aedes albopictus activity across the city, from citizen science, smart traps, and conventional traps.",
     "tile.catch.label": "Expected catch per trap-day, citywide",
     "tile.presence.label": "Probability of presence, citywide",
     "tile.detail": "on {date}; 90% interval {lo} to {hi}",
@@ -53,8 +53,8 @@ window.PORTAL_STRINGS = {
 
     "read.title": "How to read the numbers",
     "read.catch_html": "<strong>Expected catch per trap-day</strong>: the number of female tiger mosquitoes that a BG-Sentinel trap, the standard trap for adult mosquitoes, would catch in a day, averaged over the city. As the measure of a standard trap, it can be compared with mosquito surveillance elsewhere.",
-    "read.presence_html": "<strong>Probability of presence</strong>: the probability, from the Mosquito Alert model, that tiger mosquitoes are present at a place on that day, averaged over the city. It rests on citizens' reports and the smart traps' counts, at a typical level of participation in Mosquito Alert.",
-    "read.season_html": "<strong>The season</strong> follows the rule of the article: the longest run of days in which the 28-day mean of the citywide expected catch stays above a threshold set 10% of the way from the year's off-season low to its peak.",
+    "read.presence_html": "<strong>Probability of presence</strong>: the probability that tiger mosquitoes are present at a given place on a given day, averaged over the city. It is based on a model that combines smart trap counts with Mosquito Alert citizen science reports, controlling for sampling effort.",
+    "read.season_html": "<strong>The season</strong> is defined here as the longest run of days in which the 28-day mean of the citywide expected catch stays above a threshold set 10% of the way from the year's off-season low to its peak.",
     "read.more_html": "More on the data, the methods and their limits: <a href=\"about.html\">About and data</a>.",
 
     "barris.title": "Neighbourhoods",

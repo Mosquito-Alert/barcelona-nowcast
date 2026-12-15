@@ -71,10 +71,14 @@
     }
     return o;
   }
-  P.csv = (url) => d3.csv(url, { cache: "no-cache" }, parseRow);
-  P.json = (url) =>
-    fetch(url, { cache: "no-cache" }).then((r) => {
-      if (!r.ok) throw new Error(url + ": " + r.status);
+  // The data are published in a repository of their own, served beside the site
+  // (labs.mosquitoalert.com/barcelona-nowcast-data/); paths below are relative to it.
+  P.DATA = "../barcelona-nowcast-data/";
+  P.dataUrl = (path) => P.DATA + path;
+  P.csv = (path) => d3.csv(P.dataUrl(path), { cache: "no-cache" }, parseRow);
+  P.json = (path) =>
+    fetch(P.dataUrl(path), { cache: "no-cache" }).then((r) => {
+      if (!r.ok) throw new Error(path + ": " + r.status);
       return r.json();
     });
 

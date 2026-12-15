@@ -17,7 +17,7 @@
         .concat([["data/geo/barris.geojson", "file.geo_barris"], ["data/geo/cells_400m.geojson", "file.geo_cells"],
                  ["data/runs.csv", "file.runs"], [issueDir + "run_record.json", "file.archive"]]);
       document.getElementById("files").innerHTML = files.map(([href, key]) =>
-        `<dt><a href="${href}">${href.replace(/^data\//, "")}</a></dt><dd>${t(key)}</dd>`).join("");
+        `<dt><a href="${P.dataUrl(href)}">${href.replace(/^data\//, "")}</a></dt><dd>${t(key)}</dd>`).join("");
 
       document.getElementById("latest-text").innerHTML =
         t("about.latest_html", { issue: P.fmtDay(latest.issue_date), last: P.fmtDay(latest.last_day) });

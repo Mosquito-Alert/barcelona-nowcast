@@ -24,7 +24,7 @@
         .concat(outlook ? [["data/outlook_citywide.csv", "file.outlook_citywide"]]
           .concat(outlook.typical_year ? [["data/outlook_typical_year.csv", "file.outlook_typical_year"]] : [])
           .concat([[outlook.folder + "outlook_record.json", "file.outlook_archive"]]) : [])
-        .concat(fine ? [["data/map_20m.json", "file.map_20m"], [fine.geotiff, "file.map_20m_tif"],
+        .concat(fine ? [["data/map_20m.json", "file.map_20m"], [fine.geotiff, (fine.bands || []).includes("presence_mean") ? "file.map_20m_tif" : "file.map_20m_tif_catch"],
                         [fine.folder + "map_record.json", "file.map_20m_archive"]] : []);
       document.getElementById("files").innerHTML = files.map(([href, key]) =>
         `<dt><a href="${P.dataUrl(href)}">${href.replace(/^data\//, "")}</a></dt><dd>${t(key)}</dd>`).join("");

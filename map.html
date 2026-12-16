@@ -5,18 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- While the site is a preview: kept out of search engines (remove with "preview_html" in assets/i18n.js). -->
 <meta name="robots" content="noindex">
-<title>Map · Barcelona mosquito nowcast</title>
-<meta name="description" content="Probability of presence of the tiger mosquito in Barcelona by 400 m cell, and the expected catch at 20 m.">
+<title>Street level · Barcelona mosquito nowcast</title>
+<meta name="description" content="The tiger mosquito in Barcelona at street level: the expected catch and the probability of presence at 20 m.">
 <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="assets/portal.css">
 </head>
 <body>
 <main>
   <h1 id="map-title"></h1>
-  <p class="lede" id="map-lede" data-i18n="map.lede"></p>
+  <p class="lede" id="map-lede"></p>
   <p class="status" id="status"></p>
-  <div class="controls" id="year-control" hidden>
-    <label class="control"><span data-i18n="w.year"></span><select id="year"></select></label>
+  <div class="controls">
+    <div class="control" id="measure-control" hidden>
+      <span data-i18n="w.measure"></span>
+      <div class="toggle" id="measure" role="group">
+        <button type="button" data-m="catch" data-i18n="m.catch.short"></button>
+        <button type="button" data-m="presence" data-i18n="m.presence.short"></button>
+      </div>
+    </div>
+    <label class="control" id="year-control" hidden><span data-i18n="w.year"></span><select id="year"></select></label>
   </div>
   <div class="map tall" id="map"></div>
   <p class="note" id="map-note"></p>

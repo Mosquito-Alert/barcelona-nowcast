@@ -38,7 +38,17 @@ p { margin: 0.4rem 0 0.8rem; }
 .site-nav a { color: var(--ink-2); text-decoration: none; padding: 0.2rem 0; border-bottom: 2px solid transparent; }
 .site-nav a:hover { color: var(--ink); }
 .site-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
-.lang-select { font: inherit; font-size: 0.9rem; padding: 0.15rem 0.3rem; }
+.lang-switch { display: flex; gap: 0.1rem; font-size: 0.85rem; }
+.lang-switch a { color: var(--ink-2); text-decoration: none; padding: 0.15rem 0.4rem; border: 1px solid transparent;
+  border-radius: 4px; letter-spacing: 0.03em; }
+.lang-switch a:hover { color: var(--ink); border-color: var(--rule); }
+.lang-switch a[aria-current="true"] { color: var(--ink); font-weight: 650; border-color: var(--ink-2); }
+/* On phones the languages sit beside the site's name (which may wrap), the navigation on the row below */
+@media (max-width: 640px) {
+  .site-name { flex: 1 1 0; min-width: 0; }
+  .lang-switch { order: 1; }
+  .site-nav { order: 2; flex-basis: 100%; }
+}
 
 main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .lede { color: var(--ink-2); max-width: 52rem; }

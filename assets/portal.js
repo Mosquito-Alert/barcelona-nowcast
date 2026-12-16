@@ -22,10 +22,18 @@
   }
   P.lang = chooseLang();
   P.locale = LOCALES[P.lang] || "en-GB";
+  // Catalan elides the article before the days 1 and 11 (l'1 de maig, de l'11 de juny, a l'1 d'abril): the words
+  // write "el", "del" or "al" before every date, and the article is elided here once the date is in.
+  const ELIDE = { el: "l’", del: "de l’", al: "a l’" };
+  const elide = (s) =>
+    s.replace(/\b(el|del|al|El|Del|Al) ((?:<[^>]+>)*)(1|11)(?= d)/g, (m, art, tags, n) => {
+      const a = ELIDE[art.toLowerCase()];
+      return (art[0] === art[0].toUpperCase() ? a[0].toUpperCase() + a.slice(1) : a) + tags + n;
+    });
   P.t = function (key, vars) {
     let s = (STR[P.lang] && STR[P.lang][key]) ?? (STR.en && STR.en[key]) ?? key;
     if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars && vars[k] != null ? vars[k] : m));
-    return s;
+    return P.lang === "ca" ? elide(s) : s;
   };
   const t = P.t;
 
@@ -99,11 +107,13 @@
     head.className = "site-header";
     const nav = PAGES.map(([href, key]) =>
       `<a href="${href}"${href === page ? ' aria-current="page"' : ""}>${t(key)}</a>`).join("");
+    // The languages as links (EN CA ES), each in its own language; a click keeps the page and its choices.
     const langs = Object.keys(STR);
     const picker = langs.length > 1
-      ? `<label class="visually-hidden" for="lang">${t("lang.label")}</label><select id="lang" class="lang-select">` +
-        langs.map((l) => `<option value="${l}"${l === P.lang ? " selected" : ""}>${LANG_NAMES[l] || l}</option>`).join("") +
-        "</select>"
+      ? `<nav class="lang-switch" aria-label="${t("lang.label")}">` +
+        langs.map((l) => `<a href="?lang=${l}" data-lang="${l}" lang="${l}" hreflang="${l}" title="${LANG_NAMES[l] || l}"` +
+                         ` aria-label="${LANG_NAMES[l] || l}"${l === P.lang ? ' aria-current="true"' : ""}>${l.toUpperCase()}</a>`).join("") +
+        "</nav>"
       : "";
     head.innerHTML = `<div class="inner"><a class="site-name" href="index.html">${t("site.name")}</a>` +
       `<nav class="site-nav" aria-label="${t("site.name")}">${nav}</nav>${picker}</div>`;
@@ -116,13 +126,15 @@
       bar.innerHTML = `<div class="inner">${preview}</div>`;
       document.body.prepend(bar);
     }
-    const sel = head.querySelector("#lang");
-    if (sel) sel.addEventListener("change", () => {
-      try { localStorage.setItem("portal-lang", sel.value); } catch (e) { /* private mode */ }
-      const u = new URL(location.href);
-      u.searchParams.set("lang", sel.value);
+    head.querySelectorAll(".lang-switch a").forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      const l = a.dataset.lang;
+      if (l === P.lang) return;
+      try { localStorage.setItem("portal-lang", l); } catch (err) { /* private mode */ }
+      const u = new URL(location.href);   // the address as it is now, with the reader's choices after the #
+      u.searchParams.set("lang", l);
       location.href = u.toString();
-    });
+    }));
     const foot = document.createElement("footer");
     foot.className = "site-footer";
     foot.innerHTML = `<div class="inner">${t("footer_html")}</div>`;
@@ -156,11 +168,11 @@
 
   // ---- the background map: the ICGC's grey standard map (CC BY 4.0), faded so that the data's colours stay clear ----
   P.baseMap = function (id) {
-    const map = L.map(id, { scrollWheelZoom: false, zoomSnap: 0.25 });
+    const map = L.map(id, { scrollWheelZoom: false, zoomSnap: 0.25, zoomControl: false });
+    L.control.zoom({ zoomInTitle: t("map.zoom_in"), zoomOutTitle: t("map.zoom_out") }).addTo(map);
     map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     L.tileLayer("https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/estandard-gris/MON3857NW/{z}/{x}/{y}.png", {
-      maxZoom: 18, minZoom: 10, opacity: 0.5,
-      attribution: 'Background map &copy; <a href="https://www.icgc.cat/">Institut Cartogr\u00e0fic i Geol\u00f2gic de Catalunya</a>',
+      maxZoom: 18, minZoom: 10, opacity: 0.5, attribution: t("map.attribution_html"),
     }).addTo(map);
     return map;
   };

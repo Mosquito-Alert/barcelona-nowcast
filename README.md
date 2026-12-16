@@ -1,9 +1,9 @@
 # Barcelona mosquito nowcast
 
 Daily estimates of the activity of the tiger mosquito (*Aedes albopictus*) in Barcelona: for the whole city,
-for each of its 73 neighbourhoods and for cells of 400 m. The site,
+for each of its 73 neighbourhoods and, averaged over the year's days, for squares of 20 m. The site,
 [labs.mosquitoalert.com/barcelona-nowcast](https://labs.mosquitoalert.com/barcelona-nowcast/), shows them as
-charts and maps. This repository holds the site's code; every estimate it has published is in
+charts and maps, in English, Catalan and Spanish. This repository holds the site's code; every estimate it has published is in
 [Mosquito-Alert/barcelona-nowcast-data](https://github.com/Mosquito-Alert/barcelona-nowcast-data), with a
 description of each file. The site is a preview: it is still being built, and its pages and wording may change.
 

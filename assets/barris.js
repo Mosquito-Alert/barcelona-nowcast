@@ -17,20 +17,25 @@
         sel.addEventListener("change", () => { P.setState({ year: sel.value, day: null }); location.reload(); });
         document.getElementById("year-control").hidden = false;
       }
+      // The provisional days are optional: without their files the series end with the last day issued.
+      const inYear = (r) => r.date.getUTCFullYear() === year;
       return Promise.all([P.csv(`data/series_barris_${year}.csv`), P.csv("data/series_citywide.csv"),
-                          P.json("data/geo/barris.geojson")])
-        .then(([rows, city, geo]) => init(year, rows, city.filter((r) => r.date.getUTCFullYear() === year), geo));
+                          P.json("data/geo/barris.geojson"), P.csv("data/provisional_barris.csv").catch(() => []),
+                          P.csv("data/provisional_citywide.csv").catch(() => [])])
+        .then(([rows, city, geo, provRows, provCity]) =>
+          init(year, rows, city.filter(inYear), geo, provRows.filter(inYear), provCity.filter(inYear)));
     })
     .catch(P.fail);
 
-  function init(year, rows, city, geo) {
+  function init(year, rows, city, geo, provRows, provCity) {
     const info = new Map(geo.features.map((f) => [f.properties.barri, f.properties]));
     const order = geo.features.map((f) => f.properties.barri);          // by district, then code
     const days = Array.from(new Set(rows.map((r) => +r.date))).sort(d3.ascending).map((x) => new Date(x));
     const key = (b, d) => b + "|" + +d;
     const cell = new Map(rows.map((r) => [key(r.barri, r.date), r]));
     const byBarri = d3.group(rows, (r) => r.barri);
-    const cityByDay = new Map(city.map((r) => [+r.date, r]));
+    const cityByDay = new Map(city.concat(provCity).map((r) => [+r.date, r]));
+    const provByBarri = d3.group(provRows, (r) => r.barri);
     const top = { catch: P.niceTop(rows.map((r) => r.catch_mean)), presence: P.niceTop(rows.map((r) => r.presence_mean)) };
     const nameOf = (b) => (info.get(b) || {}).name || b;
     const districtOf = (b) => (info.get(b) || {}).district_name || "";
@@ -93,6 +98,8 @@
     function drawSeries() {
       const rs = byBarri.get(barri) || [];
       document.getElementById("series-title").textContent = t("barris.series.title", { name: nameOf(barri), year });
+      document.getElementById("series-sub").textContent =
+        t("barris.series.sub") + (provRows.length ? " " + t("chart.sub.provisional") : "");
       document.getElementById("series-legend").innerHTML =
         `<span class="key"><span class="line" style="border-color:${P.COLOR.catch}"></span>` +
         `<span class="line" style="border-color:${P.COLOR.presence}"></span>${nameOf(barri)}</span>` +
@@ -100,7 +107,8 @@
       for (const m of ["catch", "presence"]) {
         const f = P.fmtValue(m);
         P.seriesChart(document.getElementById("chart-barri-" + m), {
-          rows: P.pick(rs, m), measure: m, ref: P.pick(city, m), day: days[di], height: 190,
+          rows: P.pick(rs, m), prov: P.pick(provByBarri.get(barri) || [], m), measure: m,
+          ref: P.pick(city, m), refProv: P.pick(provCity, m), day: days[di], height: 190,
           tip: (d) => P.tipText(m, d, `${t("w.city")}: ${f((cityByDay.get(+d.date) || {})[m + "_mean"])}`),
         });
       }

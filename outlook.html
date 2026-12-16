@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- While the site is a preview: kept out of search engines (remove with "preview_html" in assets/i18n.js). -->
+<meta name="robots" content="noindex">
+<title>Seasonal outlook · Barcelona mosquito nowcast</title>
+<meta name="description" content="A monthly outlook of the tiger mosquito season in Barcelona, from ECMWF's seasonal weather forecast.">
+<link rel="stylesheet" href="assets/portal.css">
+</head>
+<body>
+<main>
+  <h1 data-i18n="outlook.title"></h1>
+  <p class="lede" data-i18n="outlook.lede"></p>
+  <p class="callout" data-i18n-html="outlook.experimental_html"></p>
+  <p class="status" id="status"></p>
+  <div id="outlook" hidden>
+    <section class="tiles" id="tiles" aria-live="polite"></section>
+    <section class="chart-block">
+      <h2 id="chart-title"></h2>
+      <p class="sub" data-i18n="outlook.chart.sub"></p>
+      <div class="legend-inline" id="legend"></div>
+      <div class="chart" id="chart"></div>
+      <p class="note" data-i18n="outlook.level_note"></p>
+    </section>
+    <section class="prose">
+      <h2 data-i18n="outlook.read.title"></h2>
+      <p data-i18n-html="outlook.read.how_html"></p>
+      <p data-i18n-html="outlook.read.season_html"></p>
+      <p id="files"></p>
+    </section>
+  </div>
+</main>
+<noscript><p style="max-width:40rem;margin:2rem auto">This site draws its charts and maps with JavaScript.</p></noscript>
+<script src="assets/vendor/d3.min.js"></script>
+<script src="assets/vendor/plot.umd.min.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/portal.js"></script>
+<script src="assets/outlook.js"></script>
+</body>
+</html>

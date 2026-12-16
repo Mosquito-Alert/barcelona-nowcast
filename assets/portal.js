@@ -91,7 +91,8 @@
   };
 
   // ---- page frame ----
-  const PAGES = [["index.html", "nav.city"], ["barris.html", "nav.barris"], ["map.html", "nav.map"], ["about.html", "nav.about"]];
+  const PAGES = [["index.html", "nav.city"], ["barris.html", "nav.barris"], ["map.html", "nav.map"], ["outlook.html", "nav.outlook"],
+                 ["about.html", "nav.about"]];
   P.frame = function (page, titleKey) {
     document.documentElement.lang = P.lang;
     const head = document.createElement("header");
@@ -139,7 +140,8 @@
     main.prepend(p);
   };
   P.status = function (el, latest) {
-    el.innerHTML = t("status_html", { last: P.fmtDay(latest.last_day), issue: P.fmtDay(latest.issue_date) });
+    el.innerHTML = t("status_html", { last: P.fmtDay(latest.last_day), issue: P.fmtDay(latest.issue_date) }) +
+      (latest.provisional ? " " + t("status.provisional_html", { last: P.fmtDay(latest.provisional.last_day) }) : "");
   };
   // Redraw on a change of width (not of height, which phones change while scrolling).
   P.onResize = function (fn) {
@@ -192,18 +194,29 @@
 
   // ---- the daily series: line, 90% band, season marks, the city for comparison, a pointer with its tip ----
   // o: rows [{date, mean, lo, hi}], measure ("catch" | "presence"), season {start, end, threshold} or null,
-  //    ref [{date, mean}] or null (drawn in grey), day (a date to mark) or null, tip (row => text), height.
+  //    ref [{date, mean}] or null (drawn in grey), day (a date to mark) or null, tip (row => text), height,
+  //    prov and refProv: the provisional days of the series and of the reference, drawn dashed after the last
+  //    day of each, with a lighter band; their tips say they are provisional.
   P.seriesChart = function (el, o) {
     const width = Math.max(300, Math.floor(el.clientWidth || 640));
     const color = P.COLOR[o.measure];
     const rows = o.rows;
-    const span = rows.length ? (rows[rows.length - 1].date - rows[0].date) / 864e5 : 0;
+    const prov = (o.prov || []).map((r) => ({ ...r, prov: true }));
+    // the dashed stretch starts at the last day of the series, so that it joins the solid line
+    const joined = prov.length && rows.length ? [rows[rows.length - 1], ...prov] : prov;
+    const all = rows.concat(prov);
+    const span = all.length ? (all[all.length - 1].date - all[0].date) / 864e5 : 0;
     const marks = [Plot.ruleY([0], { stroke: "#cccccc" })];
     if (o.season && o.season.threshold != null)
       marks.push(Plot.ruleY([o.season.threshold], { stroke: P.INK2, strokeWidth: 1, strokeDasharray: "4,3" }));
     marks.push(Plot.areaY(rows, { x: "date", y1: "lo", y2: "hi", fill: color, fillOpacity: 0.2 }));
+    if (joined.length) marks.push(Plot.areaY(joined, { x: "date", y1: "lo", y2: "hi", fill: color, fillOpacity: 0.1 }));
     if (o.ref) marks.push(Plot.lineY(o.ref, { x: "date", y: "mean", stroke: "#8c8c8c", strokeWidth: 1.25 }));
+    if (o.ref && o.ref.length && o.refProv && o.refProv.length)
+      marks.push(Plot.lineY([o.ref[o.ref.length - 1], ...o.refProv],
+                            { x: "date", y: "mean", stroke: "#8c8c8c", strokeWidth: 1.25, strokeDasharray: "4,3" }));
     marks.push(Plot.lineY(rows, { x: "date", y: "mean", stroke: color, strokeWidth: 2 }));
+    if (joined.length) marks.push(Plot.lineY(joined, { x: "date", y: "mean", stroke: color, strokeWidth: 2, strokeDasharray: "5,4" }));
     if (o.season) {
       const lines = [];
       if (o.season.start) lines.push({ x: o.season.start, text: t("chart.start", { date: P.fmtDayShort(o.season.start) }), a: "start", dx: 4 });
@@ -216,10 +229,11 @@
       }
     }
     if (o.day) marks.push(Plot.ruleX([o.day], { stroke: P.INK, strokeWidth: 1, strokeDasharray: "2,2" }));
+    const tip = (d) => o.tip(d) + (d.prov ? "\n" + t("tip.provisional") : "");
     marks.push(
-      Plot.ruleX(rows, Plot.pointerX({ x: "date", stroke: P.INK2, strokeOpacity: 0.4 })),
-      Plot.dot(rows, Plot.pointerX({ x: "date", y: "mean", r: 4, fill: color, stroke: "white", strokeWidth: 1.5 })),
-      Plot.tip(rows, Plot.pointerX({ x: "date", y: "mean", title: o.tip, fontSize: 12, lineHeight: 1.3 }))
+      Plot.ruleX(all, Plot.pointerX({ x: "date", stroke: P.INK2, strokeOpacity: 0.4 })),
+      Plot.dot(all, Plot.pointerX({ x: "date", y: "mean", r: 4, fill: color, stroke: "white", strokeWidth: 1.5 })),
+      Plot.tip(all, Plot.pointerX({ x: "date", y: "mean", title: tip, fontSize: 12, lineHeight: 1.3 }))
     );
     const monthly = span > 75;
     const chart = Plot.plot({

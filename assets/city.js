@@ -4,8 +4,10 @@
   const P = window.Portal, t = P.t;
   P.frame("index.html", "city.title");
 
-  Promise.all([P.json("data/latest.json"), P.csv("data/series_citywide.csv"), P.csv("data/season.csv")])
-    .then(([latest, city, season]) => {
+  // The provisional days are optional: without their file the charts end with the last day of the series.
+  Promise.all([P.json("data/latest.json"), P.csv("data/series_citywide.csv"), P.csv("data/season.csv"),
+               P.csv("data/provisional_citywide.csv").catch(() => [])])
+    .then(([latest, city, season, provCity]) => {
       P.status(document.getElementById("status"), latest);
       const years = latest.years;
       let year = +P.getState().year || years[years.length - 1];
@@ -47,18 +49,23 @@
       function draw() {
         const rows = city.filter((r) => r.date.getUTCFullYear() === year);
         if (!rows.length) return;
+        const prov = provCity.filter((r) => r.date.getUTCFullYear() === year);
         const s = seasonOf(year);
         tiles(rows, s);
         const marks = s ? { start: s.started ? s.start : null, end: s.ended ? s.end : null } : null;
+        const provSub = prov.length ? " " + t("chart.sub.provisional") : "";
         document.getElementById("catch-title").textContent = t("chart.catch.title", { year });
         document.getElementById("presence-title").textContent = t("chart.presence.title", { year });
-        document.getElementById("catch-sub").textContent = t("chart.sub") + (s && s.started ? " " + t("chart.sub.season") : "");
+        document.getElementById("catch-sub").textContent =
+          t("chart.sub") + provSub + (s && s.started ? " " + t("chart.sub.season") : "");
+        document.getElementById("presence-sub").textContent = t("chart.sub") + provSub;
         P.seriesChart(document.getElementById("chart-catch"), {
-          rows: P.pick(rows, "catch"), measure: "catch", season: marks && { ...marks, threshold: s.threshold },
-          tip: (d) => P.tipText("catch", d),
+          rows: P.pick(rows, "catch"), prov: P.pick(prov, "catch"), measure: "catch",
+          season: marks && { ...marks, threshold: s.threshold }, tip: (d) => P.tipText("catch", d),
         });
         P.seriesChart(document.getElementById("chart-presence"), {
-          rows: P.pick(rows, "presence"), measure: "presence", season: marks, tip: (d) => P.tipText("presence", d),
+          rows: P.pick(rows, "presence"), prov: P.pick(prov, "presence"), measure: "presence", season: marks,
+          tip: (d) => P.tipText("presence", d),
         });
       }
       draw();

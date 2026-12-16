@@ -4,18 +4,23 @@
   const P = window.Portal, t = P.t;
   P.frame("about.html", "about.title");
 
-  Promise.all([P.json("data/latest.json"), P.csv("data/runs.csv")])
-    .then(([latest, runs]) => {
+  Promise.all([P.json("data/latest.json"), P.csv("data/runs.csv"), P.json("data/outlook.json").catch(() => null)])
+    .then(([latest, runs, outlook]) => {
       P.status(document.getElementById("status"), latest);
       const years = latest.years;
       const issue = P.day(latest.issue_date);
       const issueDir = `archive/as_issued/${P.iso(issue).replace(/-/g, "/")}/`;
       const files = [["data/series_citywide.csv", "file.series_citywide"]]
         .concat(years.map((y) => [`data/series_barris_${y}.csv`, "file.series_barris"]))
+        .concat([["data/provisional_citywide.csv", "file.provisional_citywide"],
+                 ["data/provisional_barris.csv", "file.provisional_barris"]])
         .concat([["data/season.csv", "file.season"]])
         .concat(years.map((y) => [`data/cells_400m_${y}.csv`, "file.cells"]))
         .concat([["data/geo/barris.geojson", "file.geo_barris"], ["data/geo/cells_400m.geojson", "file.geo_cells"],
-                 ["data/runs.csv", "file.runs"], [issueDir + "run_record.json", "file.archive"]]);
+                 ["data/runs.csv", "file.runs"], [issueDir + "run_record.json", "file.archive"]])
+        .concat(outlook ? [["data/outlook_citywide.csv", "file.outlook_citywide"]]
+          .concat(outlook.typical_year ? [["data/outlook_typical_year.csv", "file.outlook_typical_year"]] : [])
+          .concat([[outlook.folder + "outlook_record.json", "file.outlook_archive"]]) : []);
       document.getElementById("files").innerHTML = files.map(([href, key]) =>
         `<dt><a href="${P.dataUrl(href)}">${href.replace(/^data\//, "")}</a></dt><dd>${t(key)}</dd>`).join("");
 

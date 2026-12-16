@@ -87,6 +87,10 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .map-legend svg { display: block; }
 /* the 20 m map: each cell drawn as a sharp square at any zoom */
 .map-20m { image-rendering: crisp-edges; image-rendering: pixelated; }
+/* the transparency slider, at the foot of the layers box */
+.map-transparency { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; padding-top: 0.4rem;
+                    border-top: 1px solid #ddd; }
+.map-transparency input { width: 8rem; margin: 0; accent-color: var(--ink-2); }
 .leaflet-tooltip { font-size: 0.85rem; }
 
 /* Tables */

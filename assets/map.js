@@ -38,12 +38,18 @@
       return t("tip.cell", { id, value: f(c.presence_mean), lo: f(c.presence_q05), hi: f(c.presence_q95) }).replace(/\n/g, "<br>");
     };
     const shown = { type: "FeatureCollection", features: geoCells.features.filter((g) => byId.has(String(g.properties.grid_ID))) };
+    // The layer shown can be made transparent with a slider (in the layers box), so that the streets underneath
+    // can be seen; the address keeps the choice (#t=percent).
+    const ALPHA = 0.8;
+    const tIn = P.getState().t;
+    let alpha = tIn != null && tIn !== "" && isFinite(+tIn) ? 1 - Math.min(100, Math.max(0, +tIn)) / 100 : ALPHA;
+    const cellStyle = (g) => ({ fillColor: color((byId.get(String(g.properties.grid_ID)) || {}).presence_mean),
+                                fillOpacity: alpha, color: "#ffffff", weight: 0.4, opacity: alpha });
     const layer = L.geoJSON(shown, {
-      style: (g) => ({ fillColor: color((byId.get(String(g.properties.grid_ID)) || {}).presence_mean), fillOpacity: 0.8,
-                       color: "#ffffff", weight: 0.4 }),
+      style: cellStyle,
       onEachFeature: (g, l) => {
         l.bindTooltip(() => tip(String(g.properties.grid_ID)), { sticky: true });
-        l.on("mouseover", () => l.setStyle({ weight: 2, color: P.INK }));
+        l.on("mouseover", () => l.setStyle({ weight: 2, color: P.INK, opacity: 1 }));
         l.on("mouseout", () => layer.resetStyle(l));
       },
     });
@@ -53,7 +59,7 @@
       map.createPane("fine");
       map.getPane("fine").style.zIndex = 350;
       fine = L.imageOverlay(P.dataUrl(m20.drawing.file), m20.drawing.bounds,
-                            { pane: "fine", opacity: 0.85, className: "map-20m", interactive: false });
+                            { pane: "fine", opacity: alpha, className: "map-20m", interactive: false });
     }
     const which = fine && P.getState().layer === "20m" ? "fine" : "cells";
     (which === "fine" ? fine : layer).addTo(map);
@@ -61,7 +67,18 @@
       style: { fill: false, color: P.INK2, weight: 1, opacity: 0.7 }, interactive: false,
     }).addTo(map);
     const base = fine ? { [t("map.layer_cells")]: layer, [t("map.layer_20m")]: fine } : null;
-    L.control.layers(base, { [t("map.outlines")]: outlines }, { collapsed: false, position: "topright" }).addTo(map);
+    const layers = L.control.layers(base, { [t("map.outlines")]: outlines }, { collapsed: false, position: "topright" }).addTo(map);
+    const box = L.DomUtil.create("div", "map-transparency", layers.getContainer().querySelector(".leaflet-control-layers-list"));
+    box.innerHTML = `<label for="map-transparency">${t("map.transparency")}</label>` +
+      `<input id="map-transparency" type="range" min="0" max="100" step="5" value="${Math.round(100 * (1 - alpha))}">`;
+    const range = box.querySelector("input");
+    range.addEventListener("input", () => {
+      alpha = 1 - range.value / 100;
+      layer.setStyle(cellStyle);
+      if (fine) fine.setOpacity(alpha);
+    });
+    range.addEventListener("change", () => P.setState({ t: +range.value === Math.round(100 * (1 - ALPHA)) ? null : range.value }));
+    L.DomEvent.disableClickPropagation(box);
     map.fitBounds(layer.getBounds(), { padding: [6, 6] });
     let legendBox = null;
     const legend = L.control({ position: "bottomright" });

@@ -85,6 +85,8 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .leaflet-container { font: inherit; }
 .map-legend { background: rgba(255, 255, 255, 0.92); padding: 0.4rem 0.6rem 0.2rem; border-radius: 4px; color: var(--ink); }
 .map-legend svg { display: block; }
+/* the 20 m map: each cell drawn as a sharp square at any zoom */
+.map-20m { image-rendering: crisp-edges; image-rendering: pixelated; }
 .leaflet-tooltip { font-size: 0.85rem; }
 
 /* Tables */

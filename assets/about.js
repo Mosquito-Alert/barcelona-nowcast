@@ -17,6 +17,7 @@
         .concat(years.map((y) => [`data/series_barris_${y}.csv`, "file.series_barris"]))
         .concat([["data/provisional_citywide.csv", "file.provisional_citywide"],
                  ["data/provisional_barris.csv", "file.provisional_barris"]])
+        .concat(latest.hourly ? [["data/hourly_citywide.csv", "file.hourly_citywide"]] : [])
         .concat([["data/season.csv", "file.season"]])
         .concat(years.map((y) => [`data/cells_400m_${y}.csv`, "file.cells"]))
         .concat([["data/geo/barris.geojson", "file.geo_barris"], ["data/geo/cells_400m.geojson", "file.geo_cells"],

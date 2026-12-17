@@ -46,8 +46,16 @@
   // today in Barcelona, as a day held like the others (YYYY-MM-DD)
   const bcnToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" });
   P.isToday = (d) => !!d && P.iso(P.day(d)) === bcnToday.format(new Date());
+  P.isYesterday = (d) => !!d && P.iso(new Date(+P.day(d) + 864e5)) === bcnToday.format(new Date());
   P.fmtDay = (d) => (d ? dLong.format(P.day(d)) : "");
+  // a day as the tiles name it: "Today", "Yesterday", or its date
+  P.dayWord = (d) => (P.isToday(d) ? t("day.today") : P.isYesterday(d) ? t("day.yesterday") : P.fmtDay(d));
   P.fmtDayShort = (d) => (d ? dShort.format(P.day(d)) : "");
+  const dWeek = new Intl.DateTimeFormat(P.locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  P.fmtDayWeek = (d) => (d ? dWeek.format(P.day(d)) : "");
+  // an instant as the time of day in Barcelona (07:00)
+  const hourFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  P.fmtHour = (d) => hourFmt.format(d);
   P.fmtMonth = (d) => dMonth.format(d);
   P.fmtNum = (x, digits) =>
     new Intl.NumberFormat(P.locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(x);
@@ -154,9 +162,14 @@
     p.textContent = t("load.error", { detail: err && err.message ? err.message : String(err) });
     main.prepend(p);
   };
+  // The newest day of the issue (its last provisional day, else its last day), named as today or yesterday when it is
+  // one of them, and the day the provisional days start.
   P.status = function (el, latest) {
-    el.innerHTML = t("status_html", { last: P.fmtDay(latest.last_day), issue: P.fmtDay(latest.issue_date) }) +
-      (latest.provisional ? " " + t("status.provisional_html", { last: P.fmtDay(latest.provisional.last_day) }) : "");
+    const prov = latest.provisional, newest = prov ? prov.last_day : latest.last_day;
+    const near = P.isToday(newest) ? "status.upto.today" : P.isYesterday(newest) ? "status.upto.yesterday" : null;
+    const upto = t(near || "status.upto.date", { date: P.fmtDay(newest) });
+    el.innerHTML = t(near ? "status_html" : "status.older_html", { upto, issue: P.fmtDay(latest.issue_date) }) +
+      (prov ? " " + t("status.provisional_html", { first: P.fmtDay(prov.first_day) }) : "");
   };
   // Redraw on a change of width (not of height, which phones change while scrolling).
   P.onResize = function (fn) {
@@ -258,6 +271,46 @@
                                                   : { ticks: 6, tickFormat: P.fmtDayShort }) },
       y: { label: null, grid: true, nice: true, zero: true,
            tickFormat: o.measure === "presence" ? (x) => P.fmtPct(x, 0) : (x) => P.fmtNum(x, Number.isInteger(x) ? 0 : 1) },
+      marks,
+    });
+    el.replaceChildren(chart);
+    return chart;
+  };
+  // ---- the hourly forecast: line and 90% band over the hours of its days, night shaded, the days named at their ----
+  // ---- midnights, the time now marked, a pointer with its tip ----
+  // o: rows [{time (Date: the start of the hour), date, hour (local), mean, lo, hi}] in time order, nights [{from, to}]
+  //    (Dates), days [{at (Date: the first hour of the day), label}], now (Date) or null, tip (row => text), height.
+  P.hourlyChart = function (el, o) {
+    const width = Math.max(300, Math.floor(el.clientWidth || 640));
+    const color = P.COLOR.catch;
+    // each hour is drawn at its middle
+    const pts = o.rows.map((r) => ({ ...r, x: new Date(+r.time + 18e5) }));
+    const x0 = o.rows[0].time, x1 = new Date(+o.rows[o.rows.length - 1].time + 36e5);
+    const ticks = o.rows.filter((r) => r.hour % 6 === 0).map((r) => r.time);
+    const marks = [
+      Plot.rect(o.nights, { x1: "from", x2: "to", fill: "#efefef" }),
+      Plot.ruleY([0], { stroke: "#cccccc" }),
+      Plot.ruleX(o.days, { x: "at", stroke: "#b5b5b5", strokeWidth: 1 }),
+      Plot.text(o.days, { x: "at", text: "label", frameAnchor: "top", textAnchor: "start", dx: 4, dy: -12, fill: P.INK2,
+                          fontSize: 11 }),
+      Plot.areaY(pts, { x: "x", y1: "lo", y2: "hi", fill: color, fillOpacity: 0.2, curve: "monotone-x" }),
+      Plot.lineY(pts, { x: "x", y: "mean", stroke: color, strokeWidth: 2, curve: "monotone-x" }),
+    ];
+    if (o.now && o.now >= x0 && o.now <= x1)
+      marks.push(Plot.ruleX([o.now], { stroke: P.INK, strokeWidth: 1, strokeDasharray: "2,2" }),
+                 Plot.text([o.now], { x: (d) => d, text: () => t("hourly.now"), frameAnchor: "bottom", textAnchor: "start",
+                                      dx: 3, dy: -4, fill: P.INK, fontSize: 11 }));
+    marks.push(
+      Plot.ruleX(pts, Plot.pointerX({ x: "x", stroke: P.INK2, strokeOpacity: 0.4 })),
+      Plot.dot(pts, Plot.pointerX({ x: "x", y: "mean", r: 4, fill: color, stroke: "white", strokeWidth: 1.5 })),
+      Plot.tip(pts, Plot.pointerX({ x: "x", y: "mean", title: o.tip, fontSize: 12, lineHeight: 1.3 }))
+    );
+    const chart = Plot.plot({
+      width, height: o.height || 220, marginLeft: 52, marginRight: 14, marginTop: 24, marginBottom: 28,
+      style: { fontFamily: "inherit", fontSize: "12px", color: P.INK2, overflow: "visible" },
+      // on a phone, the hour alone (06, 12), or the labels run together
+      x: { type: "utc", label: null, domain: [x0, x1], ticks, tickFormat: width < 560 ? (d) => P.fmtHour(d).slice(0, 2) : P.fmtHour },
+      y: { label: null, grid: true, nice: true, zero: true, tickFormat: P.fmtCatch },
       marks,
     });
     el.replaceChildren(chart);

@@ -60,6 +60,9 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 /* Headline figures */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.8rem; margin: 1.2rem 0 1.6rem; }
 .tile { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; }
+/* a tile alone (the season): as wide as one of a row of three */
+.tiles.solo { grid-template-columns: repeat(auto-fill, minmax(max(16rem, calc((100% - 1.6rem) / 3)), 1fr)); margin: 0.4rem 0 1rem; }
+.tile .day { font-weight: 650; color: var(--ink); margin-bottom: 0.1rem; }
 .tile .label { font-size: 0.85rem; color: var(--ink-2); }
 .tile .value { font-size: 1.9rem; font-weight: 650; line-height: 1.2; margin: 0.15rem 0; font-variant-numeric: tabular-nums; }
 .tile .value .swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; margin-right: 0.45rem; vertical-align: 0.25rem; }

@@ -18,6 +18,13 @@
     <label class="control"><span data-i18n="w.year"></span><select id="year"></select></label>
   </div>
   <section class="tiles" id="tiles" aria-live="polite"></section>
+  <section class="chart-block" id="hourly-block" hidden>
+    <h2 data-i18n="hourly.title"></h2>
+    <p class="sub" id="hourly-sub"></p>
+    <div class="chart" id="chart-hourly"></div>
+    <p class="note" id="hourly-days"></p>
+  </section>
+  <section class="tiles solo" id="season-tile" hidden></section>
   <section class="chart-block">
     <h2 id="catch-title"></h2>
     <p class="sub" id="catch-sub"></p>
@@ -34,6 +41,7 @@
     <p data-i18n-html="read.catch_html"></p>
     <p data-i18n-html="read.presence_html"></p>
     <p data-i18n-html="read.season_html"></p>
+    <p data-i18n-html="read.hourly_html"></p>
     <p data-i18n-html="read.more_html"></p>
   </section>
 </main>

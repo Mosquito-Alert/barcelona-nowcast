@@ -21,8 +21,11 @@
       // The season of a year: as the newest issue that saw that year gave it.
       const seasonOf = (y) => { const s = season.filter((r) => r.year === y); return s.length ? s[s.length - 1] : null; };
 
-      function tiles(rows, s) {
-        const last = rows[rows.length - 1];
+      // The tiles show the newest day of the issue: its last provisional day (today, when the run's weather reaches
+      // the end of today), else the last day of the series.
+      function tiles(rows, prov, s) {
+        const last = prov.length ? prov[prov.length - 1] : rows[rows.length - 1];
+        const detail = !prov.length ? "tile.detail" : P.isToday(last.date) ? "tile.detail.today" : "tile.detail.provisional";
         const tile = (label, value, detail, color) =>
           `<div class="tile"><div class="label">${label}</div><div class="value">` +
           (color ? `<span class="swatch" style="background:${color}"></span>` : "") + `${value}</div>` +
@@ -31,7 +34,7 @@
         for (const m of ["catch", "presence"]) {
           const f = P.fmtValue(m);
           html.push(tile(t(`tile.${m}.label`), f(last[m + "_mean"]),
-                         t("tile.detail", { date: P.fmtDay(last.date), lo: f(last[m + "_q05"]), hi: f(last[m + "_q95"]) }), P.COLOR[m]));
+                         t(detail, { date: P.fmtDay(last.date), lo: f(last[m + "_q05"]), hi: f(last[m + "_q95"]) }), P.COLOR[m]));
         }
         if (s) {
           const value = s.started && s.ended ? t("season.ran", { start: P.fmtDayShort(s.start), end: P.fmtDayShort(s.end) })
@@ -51,7 +54,7 @@
         if (!rows.length) return;
         const prov = provCity.filter((r) => r.date.getUTCFullYear() === year);
         const s = seasonOf(year);
-        tiles(rows, s);
+        tiles(rows, prov, s);
         const marks = s ? { start: s.started ? s.start : null, end: s.ended ? s.end : null } : null;
         const provSub = prov.length ? " " + t("chart.sub.provisional") : "";
         document.getElementById("catch-title").textContent = t("chart.catch.title", { year });

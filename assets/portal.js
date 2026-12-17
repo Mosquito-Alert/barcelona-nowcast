@@ -43,6 +43,9 @@
   const dMonth = new Intl.DateTimeFormat(P.locale, { month: "short", timeZone: "UTC" });
   P.day = (s) => (s instanceof Date ? s : s ? new Date(String(s).slice(0, 10) + "T00:00:00Z") : null);
   P.iso = (d) => d.toISOString().slice(0, 10);
+  // today in Barcelona, as a day held like the others (YYYY-MM-DD)
+  const bcnToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" });
+  P.isToday = (d) => !!d && P.iso(P.day(d)) === bcnToday.format(new Date());
   P.fmtDay = (d) => (d ? dLong.format(P.day(d)) : "");
   P.fmtDayShort = (d) => (d ? dShort.format(P.day(d)) : "");
   P.fmtMonth = (d) => dMonth.format(d);

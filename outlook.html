@@ -3,40 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- While the site is a preview: kept out of search engines (remove with "preview_html" in assets/i18n.js). -->
+<!-- The seasonal outlook is now in the city page's forecast (John, 18 December 2026). This page, linked from
+     elsewhere since 14 December, sends the reader there, with the language chosen (?lang=). -->
 <meta name="robots" content="noindex">
-<title>Seasonal outlook · Barcelona mosquito nowcast</title>
-<meta name="description" content="A monthly outlook of the tiger mosquito season in Barcelona, from ECMWF's seasonal weather forecast.">
-<link rel="stylesheet" href="assets/portal.css">
+<title>Barcelona mosquito nowcast</title>
+<link rel="canonical" href="index.html#outlook">
+<script>location.replace("index.html" + location.search + "#outlook");</script>
+<meta http-equiv="refresh" content="0; url=index.html#outlook">
 </head>
 <body>
-<main>
-  <h1 data-i18n="outlook.title"></h1>
-  <p class="lede" data-i18n="outlook.lede"></p>
-  <p class="callout" data-i18n-html="outlook.experimental_html"></p>
-  <p class="status" id="status"></p>
-  <div id="outlook" hidden>
-    <section class="tiles" id="tiles" aria-live="polite"></section>
-    <section class="chart-block">
-      <h2 id="chart-title"></h2>
-      <p class="sub" data-i18n="outlook.chart.sub"></p>
-      <div class="legend-inline" id="legend"></div>
-      <div class="chart" id="chart"></div>
-      <p class="note" data-i18n="outlook.level_note"></p>
-    </section>
-    <section class="prose">
-      <h2 data-i18n="outlook.read.title"></h2>
-      <p data-i18n-html="outlook.read.how_html"></p>
-      <p data-i18n-html="outlook.read.season_html"></p>
-      <p id="files"></p>
-    </section>
-  </div>
-</main>
-<noscript><p style="max-width:40rem;margin:2rem auto">This site draws its charts and maps with JavaScript. <span lang="ca">Aquest lloc dibuixa els gràfics i els mapes amb JavaScript.</span> <span lang="es">Este sitio dibuja sus gráficos y mapas con JavaScript.</span></p></noscript>
-<script src="assets/vendor/d3.min.js"></script>
-<script src="assets/vendor/plot.umd.min.js"></script>
-<script src="assets/i18n.js"></script>
-<script src="assets/portal.js"></script>
-<script src="assets/outlook.js"></script>
+<p style="max-width:40rem;margin:2rem auto;font-family:system-ui,sans-serif">
+  The seasonal outlook is now on the <a href="index.html#outlook">City</a> page.
+  <span lang="ca">La previsió estacional ara és a la pàgina <a href="index.html?lang=ca#outlook">Ciutat</a>.</span>
+  <span lang="es">La previsión estacional ahora está en la página <a href="index.html?lang=es#outlook">Ciudad</a>.</span>
+</p>
 </body>
 </html>

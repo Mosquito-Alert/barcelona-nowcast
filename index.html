@@ -6,7 +6,7 @@
 <!-- While the site is a preview: kept out of search engines (remove with "preview_html" in assets/i18n.js). -->
 <meta name="robots" content="noindex">
 <title>Barcelona mosquito nowcast</title>
-<meta name="description" content="Daily estimates of the activity of the tiger mosquito in Barcelona, for the city and its neighbourhoods.">
+<meta name="description" content="Daily estimates of the activity of the tiger mosquito in Barcelona, with forecasts of the coming days and months.">
 <link rel="stylesheet" href="assets/portal.css">
 </head>
 <body>
@@ -14,51 +14,90 @@
   <h1 data-i18n="city.title"></h1>
   <p class="lede" data-i18n="city.lede"></p>
   <p class="status" id="status"></p>
-  <section id="today-block" hidden>
-    <h2 class="section-title" id="today-title"></h2>
-    <div class="tiles" id="tiles" aria-live="polite"></div>
+  <!-- The page in three parts (John, 18 December 2026): nowcast (today), forecast (the hours, days and months ahead),
+       hindcast (this season and the one before, estimated afterwards with the newest models). A part without content
+       is hidden. -->
+  <section class="part" id="part-nowcast" hidden>
+    <h2 class="part-title" data-i18n="part.nowcast.title"></h2>
+    <p class="part-sub" data-i18n="part.nowcast.sub"></p>
+    <section id="today-block" hidden>
+      <h3 class="section-title" id="today-title"></h3>
+      <div class="tiles" id="tiles" aria-live="polite"></div>
+    </section>
   </section>
-  <section class="chart-block" id="hourly-block" hidden>
-    <h2 class="section-title" data-i18n="hourly.title"></h2>
-    <p class="sub" id="hourly-sub"></p>
-    <div class="chart" id="chart-hourly"></div>
-    <p class="note" id="hourly-days"></p>
+  <section class="part" id="part-forecast" hidden>
+    <h2 class="part-title" data-i18n="part.forecast.title"></h2>
+    <p class="part-sub" data-i18n="part.forecast.sub"></p>
+    <section class="chart-block" id="hourly-block" hidden>
+      <h3 class="section-title" data-i18n="hourly.title"></h3>
+      <p class="peak-line" id="hourly-peak" hidden></p>
+      <p class="sub" id="hourly-sub"></p>
+      <div class="chart" id="chart-hourly"></div>
+      <p class="note" id="hourly-days"></p>
+    </section>
+    <section class="chart-block" id="week-block" hidden>
+      <h3 class="section-title" data-i18n="week.title"></h3>
+      <p class="sub" id="week-sub"></p>
+      <div class="chart" id="chart-week"></div>
+      <div class="table-wrap"><table class="week-table" id="week-table"></table></div>
+    </section>
+    <section class="chart-block" id="outlook" hidden>
+      <h3 class="section-title" data-i18n="outlook.section.title"></h3>
+      <p class="sub" data-i18n="outlook.lede"></p>
+      <p class="callout" data-i18n-html="outlook.experimental_html"></p>
+      <p class="status" id="outlook-status"></p>
+      <h4 class="chart-title" id="outlook-chart-title"></h4>
+      <p class="sub" data-i18n="outlook.chart.sub"></p>
+      <div class="legend-inline" id="outlook-legend"></div>
+      <div class="chart" id="chart-outlook"></div>
+      <p class="note" data-i18n="outlook.level_note"></p>
+    </section>
   </section>
-  <!-- The seasons: the year of the newest day of the series, then the year before it. -->
-  <section class="season" id="season-cur" hidden>
-    <h2 class="section-title" id="cur-title"></h2>
-    <div class="chart-block">
-      <h3 class="chart-title" id="cur-catch-title"></h3>
-      <p class="sub" id="cur-catch-sub"></p>
-      <div class="chart" id="cur-chart-catch"></div>
-    </div>
-    <div class="chart-block">
-      <h3 class="chart-title" id="cur-presence-title"></h3>
-      <p class="sub" id="cur-presence-sub"></p>
-      <div class="chart" id="cur-chart-presence"></div>
-      <p class="note" data-i18n="typical_year"></p>
-    </div>
-  </section>
-  <section class="season" id="season-prev" hidden>
-    <h2 class="section-title" id="prev-title"></h2>
-    <div class="chart-block">
-      <h3 class="chart-title" id="prev-catch-title"></h3>
-      <p class="sub" id="prev-catch-sub"></p>
-      <div class="chart" id="prev-chart-catch"></div>
-    </div>
-    <div class="chart-block">
-      <h3 class="chart-title" id="prev-presence-title"></h3>
-      <p class="sub" id="prev-presence-sub"></p>
-      <div class="chart" id="prev-chart-presence"></div>
-      <p class="note" id="prev-note" hidden></p>
-    </div>
+  <section class="part" id="part-hindcast" hidden>
+    <h2 class="part-title" data-i18n="part.hindcast.title"></h2>
+    <p class="part-sub" data-i18n="part.hindcast.sub"></p>
+    <!-- this season: its newest hindcast and the days issued after it (or, until there is one, the days as issued) -->
+    <section class="season" id="season-cur" hidden>
+      <h3 class="section-title" id="cur-title"></h3>
+      <div class="chart-block">
+        <h4 class="chart-title" id="cur-catch-title"></h4>
+        <p class="sub" id="cur-catch-sub"></p>
+        <div class="chart" id="cur-chart-catch"></div>
+      </div>
+      <div class="chart-block">
+        <h4 class="chart-title" id="cur-presence-title"></h4>
+        <p class="sub" id="cur-presence-sub"></p>
+        <div class="chart" id="cur-chart-presence"></div>
+        <p class="note" id="cur-note"></p>
+        <p class="note" data-i18n="typical_year"></p>
+      </div>
+    </section>
+    <!-- the season before, from its hindcast -->
+    <section class="season" id="season-prev" hidden>
+      <h3 class="section-title" id="prev-title"></h3>
+      <div class="chart-block">
+        <h4 class="chart-title" id="prev-catch-title"></h4>
+        <p class="sub" id="prev-catch-sub"></p>
+        <div class="chart" id="prev-chart-catch"></div>
+      </div>
+      <div class="chart-block">
+        <h4 class="chart-title" id="prev-presence-title"></h4>
+        <p class="sub" id="prev-presence-sub"></p>
+        <div class="chart" id="prev-chart-presence"></div>
+        <p class="note" id="prev-note"></p>
+      </div>
+    </section>
   </section>
   <section class="prose">
     <h2 data-i18n="read.title"></h2>
     <p data-i18n-html="read.catch_html"></p>
     <p data-i18n-html="read.presence_html"></p>
     <p data-i18n-html="read.season_html"></p>
+    <p id="read-level" hidden></p>
     <p data-i18n-html="read.hourly_html"></p>
+    <h3 data-i18n="outlook.read.title"></h3>
+    <p data-i18n-html="outlook.read.how_html"></p>
+    <p data-i18n-html="outlook.read.season_html"></p>
     <p data-i18n-html="read.more_html"></p>
   </section>
 </main>
@@ -67,6 +106,7 @@
 <script src="assets/vendor/plot.umd.min.js"></script>
 <script src="assets/i18n.js"></script>
 <script src="assets/portal.js"></script>
+<script src="assets/outlook.js"></script>
 <script src="assets/city.js"></script>
 </body>
 </html>

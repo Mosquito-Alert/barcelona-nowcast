@@ -1,10 +1,13 @@
-/* The outlook page: the newest seasonal outlook, citywide, beside the typical year and last season, and the
-   season's start in each. Every curve is a mean over the 7 days ending on the day plotted, as the outlook's
-   weekly windows are (as the outlook's figure, scripts/ops/outlook_figure.R, draws them). */
+/* The seasonal outlook, in the city page's forecast (John, 18 December 2026: until then a page of its own, with three
+   tiles of the season's start, which are gone): the newest outlook, citywide, beside the typical year and last season.
+   Every curve is a mean over the 7 days ending on the day plotted, as the outlook's weekly windows are (as the
+   outlook's figure, scripts/ops/outlook_figure.R, draws them).
+   P.outlook(info, rows, typical, series) fills the section #outlook and returns the function that redraws its chart;
+   with no outlook the section stays hidden and it returns null. outlook.html now sends the reader here. */
 (function () {
   "use strict";
   const P = window.Portal, t = P.t;
-  P.frame("outlook.html", "outlook.title");
+  const $ = (id) => document.getElementById(id);
   const BLUE = P.COLOR.catch, ORANGE = P.COLOR.presence, GREY = "#8c8c8c";
   const DAY = 864e5;
   const fmtMonthYear = new Intl.DateTimeFormat(P.locale, { month: "long", year: "numeric", timeZone: "UTC" });
@@ -27,64 +30,38 @@
     return x.getUTCMonth() === d.getUTCMonth() ? x : null;
   }
 
-  Promise.all([P.json("data/outlook.json").catch(() => null), P.csv("data/outlook_citywide.csv").catch(() => []),
-               P.csv("data/outlook_typical_year.csv").catch(() => []), P.csv("data/series_citywide.csv").catch(() => [])])
-    .then(([info, rows, typical, series]) => {
-      const status = document.getElementById("status");
-      if (!info || !rows.length) { status.textContent = t("outlook.none"); return; }
-      document.getElementById("outlook").hidden = false;
-      status.innerHTML = t("outlook.status_html", { issued: P.fmtDay(info.issued),
-                                                    init: fmtMonthYear.format(P.day(info.seas5.start)) });
-      const year = info.season_year;
-      const from = new Date(Date.UTC(year, 0, 1));
-      const asof = P.day(info.models_as_of);
-      // the outlook's weeks from 1 January of the season it is about
-      const win = rows.filter((r) => r.date >= from);
-      if (!win.length) { status.textContent = t("outlook.none"); return; }
-      const to = win[win.length - 1].date;
-      const inRange = (r) => r.catch != null && r.date >= from && r.date <= to;
-      const typ = typical.filter(inRange);
-      // last season, as first published, on this season's calendar; this season so far, to the models' as-of date
-      const lastDaily = series.filter((r) => r.date.getUTCFullYear() === year - 1)
-        .map((r) => ({ date: onYear(r.date, year), catch: r.catch_mean })).filter((r) => r.date);
-      const last = roll7(lastDaily).filter(inRange);
-      const soFar = roll7(series.filter((r) => r.date.getUTCFullYear() === year && r.date <= asof)
-        .map((r) => ({ date: r.date, catch: r.catch_mean }))).filter(inRange);
+  // info: data/outlook.json; rows: data/outlook_citywide.csv; typical: data/outlook_typical_year.csv; series: the
+  // series as published (data/series_citywide.csv).
+  P.outlook = function (info, rows, typical, series) {
+    const sec = $("outlook");
+    sec.hidden = true;
+    if (!info || !rows.length) return null;
+    const year = info.season_year;
+    const from = new Date(Date.UTC(year, 0, 1));
+    const asof = P.day(info.models_as_of);
+    // the outlook's weeks from 1 January of the season it is about
+    const win = rows.filter((r) => r.date >= from);
+    if (!win.length) return null;
+    const to = win[win.length - 1].date;
+    const inRange = (r) => r.catch != null && r.date >= from && r.date <= to;
+    const typ = typical.filter(inRange);
+    // last season, as first published, on this season's calendar; this season so far, to the models' as-of date
+    const lastDaily = series.filter((r) => r.date.getUTCFullYear() === year - 1)
+      .map((r) => ({ date: onYear(r.date, year), catch: r.catch_mean })).filter((r) => r.date);
+    const last = roll7(lastDaily).filter(inRange);
+    const soFar = roll7(series.filter((r) => r.date.getUTCFullYear() === year && r.date <= asof)
+      .map((r) => ({ date: r.date, catch: r.catch_mean }))).filter(inRange);
 
-      tiles(info);
-      document.getElementById("chart-title").textContent = t("outlook.chart.title", { to: fmtMonthYear.format(to) });
-      const cont = win.some((r) => !(r.days_seas5 > 0));
-      legend(info, cont, typ.length > 0, last.length > 0, soFar.length > 0);
-      files(info, typ.length > 0);
-      const draw = () => chart(info, win, typ, last, soFar, from, to);
-      draw();
-      P.onResize(draw);
-    })
-    .catch(P.fail);
-
-  function tiles(info) {
-    const s = info.season;
-    if (!s) return;
-    const tile = (label, value, detail, color) =>
-      `<div class="tile"><div class="label">${label}</div><div class="value">` +
-      (color ? `<span class="swatch" style="background:${color}"></span>` : "") + `${value}</div>` +
-      `<div class="detail">${detail}</div></div>`;
-    const html = [];
-    if (s.start)
-      html.push(tile(t("outlook.tile.start.label", { year: info.season_year }),
-                     t(s.started ? "outlook.tile.began" : "outlook.tile.start", { date: P.fmtDayShort(s.start) }),
-                     s.started || !s.start_q05 ? "" :
-                       t("outlook.tile.start.detail", { lo: P.fmtDayShort(s.start_q05), hi: P.fmtDayShort(s.start_q95) }),
-                     BLUE));
-    if (s.typical_start)
-      html.push(tile(t("outlook.tile.typical.label"), P.fmtDayShort(s.typical_start),
-                     info.typical_year && info.typical_year.years ? t("outlook.tile.typical.detail", { years: info.typical_year.years }) : "",
-                     GREY));
-    if (s.last_year_start)
-      html.push(tile(t("outlook.tile.last.label", { year: s.last_year }), P.fmtDayShort(s.last_year_start),
-                     t("outlook.tile.last.detail"), ORANGE));
-    document.getElementById("tiles").innerHTML = html.join("");
-  }
+    sec.hidden = false;
+    $("outlook-status").innerHTML = t("outlook.status_html", { issued: P.fmtDay(info.issued),
+                                                               init: fmtMonthYear.format(P.day(info.seas5.start)) });
+    $("outlook-chart-title").textContent = t("outlook.chart.title", { to: fmtMonthYear.format(to) });
+    const cont = win.some((r) => !(r.days_seas5 > 0));
+    legend(info, cont, typ.length > 0, last.length > 0, soFar.length > 0);
+    const draw = () => chart(info, win, typ, last, soFar, from, to);
+    draw();
+    return draw;
+  };
 
   function legend(info, hasCont, hasTyp, hasLast, hasSoFar) {
     const line = (color, style, w) => `<span class="line" style="border-top:${w || 2}px ${style} ${color}"></span>`;
@@ -96,19 +73,11 @@
       ? t("outlook.key.typical", { years: info.typical_year.years }) : t("outlook.key.typical_plain")]);
     if (hasLast) keys.push([line(ORANGE, "solid"), t("outlook.key.last", { year: info.season_year - 1 })]);
     if (hasSoFar) keys.push([line(P.INK, "solid"), t("outlook.key.so_far", { year: info.season_year })]);
-    document.getElementById("legend").innerHTML = keys.map(([k, l]) => `<span class="key">${k}${l}</span>`).join("");
-  }
-
-  function files(info, hasTyp) {
-    const a = (path, label) => `<a href="${P.dataUrl(path)}">${label || path.replace(/^data\//, "")}</a>`;
-    const list = [a("data/outlook_citywide.csv")].concat(hasTyp ? [a("data/outlook_typical_year.csv")] : []);
-    const extra = info.figure ? " " + t("outlook.read.figure_html", { figure: a(info.figure, t("outlook.read.figure_link")) }) : "";
-    document.getElementById("files").innerHTML =
-      t("outlook.read.files_html", { files: list.join(", "), record: a(info.folder + "outlook_record.json", info.folder) }) + extra;
+    $("outlook-legend").innerHTML = keys.map(([k, l]) => `<span class="key">${k}${l}</span>`).join("");
   }
 
   function chart(info, win, typ, last, soFar, from, to) {
-    const el = document.getElementById("chart");
+    const el = $("chart-outlook");
     const width = Math.max(300, Math.floor(el.clientWidth || 640));
     const fc = win.filter((r) => r.days_seas5 > 0);
     const cont = win.filter((r) => !(r.days_seas5 > 0));

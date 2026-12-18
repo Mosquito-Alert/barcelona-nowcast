@@ -26,6 +26,7 @@
                  ["data/runs.csv", "file.runs"], [issueDir + "run_record.json", "file.archive"]])
         .concat(outlook ? [["data/outlook_citywide.csv", "file.outlook_citywide"]]
           .concat(outlook.typical_year ? [["data/outlook_typical_year.csv", "file.outlook_typical_year"]] : [])
+          .concat(outlook.figure ? [[outlook.figure, "file.outlook_figure"]] : [])
           .concat([[outlook.folder + "outlook_record.json", "file.outlook_archive"]]) : [])
         .concat(fine ? [["data/map_20m.json", "file.map_20m"], [fine.geotiff, (fine.bands || []).includes("presence_mean") ? "file.map_20m_tif" : "file.map_20m_tif_catch"],
                         [fine.folder + "map_record.json", "file.map_20m_archive"]] : [])

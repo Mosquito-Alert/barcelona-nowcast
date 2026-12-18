@@ -53,6 +53,9 @@
   P.fmtDayShort = (d) => (d ? dShort.format(P.day(d)) : "");
   const dWeek = new Intl.DateTimeFormat(P.locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
   P.fmtDayWeek = (d) => (d ? dWeek.format(P.day(d)) : "");
+  // the same without the month (a narrow chart's day labels)
+  const dWeekDay = new Intl.DateTimeFormat(P.locale, { weekday: "short", day: "numeric", timeZone: "UTC" });
+  P.fmtWeekdayDay = (d) => (d ? dWeekDay.format(P.day(d)) : "");
   // an instant as the time of day in Barcelona (07:00)
   const hourFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   P.fmtHour = (d) => hourFmt.format(d);
@@ -110,8 +113,9 @@
   };
 
   // ---- page frame ----
-  const PAGES = [["index.html", "nav.city"], ["barris.html", "nav.barris"], ["map.html", "nav.map"], ["outlook.html", "nav.outlook"],
-                 ["about.html", "nav.about"]];
+  // The pages by spatial scale (John, 18 December 2026: the seasonal outlook is in the city page's forecast, no longer a
+  // page of its own; outlook.html sends the reader there).
+  const PAGES = [["index.html", "nav.city"], ["barris.html", "nav.barris"], ["map.html", "nav.map"], ["about.html", "nav.about"]];
   P.frame = function (page, titleKey) {
     document.documentElement.lang = P.lang;
     const head = document.createElement("header");
@@ -282,14 +286,17 @@
   // ---- the hourly forecast: line and 90% band over the hours of its days, night shaded, the days named at their ----
   // ---- midnights, the time now marked, a pointer with its tip ----
   // o: rows [{time (Date: the start of the hour), date, hour (local), mean, lo, hi}] in time order, nights [{from, to}]
-  //    (Dates), days [{at (Date: the first hour of the day), label}], now (Date) or null, tip (row => text), height.
+  //    (Dates), days [{at (Date: the first hour of the day), label}], now (Date) or null, tip (row => text), height,
+  //    tickHours (the local hours with a tick; default 0, 6, 12 and 18), yMax (a fixed top of the axis, so that two
+  //    charts drawn one above the other can be compared; by default the axis follows the data).
   P.hourlyChart = function (el, o) {
     const width = Math.max(300, Math.floor(el.clientWidth || 640));
     const color = P.COLOR.catch;
     // each hour is drawn at its middle
     const pts = o.rows.map((r) => ({ ...r, x: new Date(+r.time + 18e5) }));
     const x0 = o.rows[0].time, x1 = new Date(+o.rows[o.rows.length - 1].time + 36e5);
-    const ticks = o.rows.filter((r) => r.hour % 6 === 0).map((r) => r.time);
+    const tickHours = o.tickHours || [0, 6, 12, 18];
+    const ticks = o.rows.filter((r) => tickHours.includes(r.hour)).map((r) => r.time);
     const marks = [
       Plot.rect(o.nights, { x1: "from", x2: "to", fill: "#efefef" }),
       Plot.ruleY([0], { stroke: "#cccccc" }),
@@ -313,7 +320,7 @@
       style: { fontFamily: "inherit", fontSize: "12px", color: P.INK2, overflow: "visible" },
       // on a phone, the hour alone (06, 12), or the labels run together
       x: { type: "utc", label: null, domain: [x0, x1], ticks, tickFormat: width < 560 ? (d) => P.fmtHour(d).slice(0, 2) : P.fmtHour },
-      y: { label: null, grid: true, nice: true, zero: true, tickFormat: P.fmtCatch },
+      y: { label: null, grid: true, nice: true, zero: true, ...(o.yMax > 0 ? { domain: [0, o.yMax] } : {}), tickFormat: P.fmtCatch },
       marks,
     });
     el.replaceChildren(chart);

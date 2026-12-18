@@ -122,6 +122,14 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 1rem 2rem; }
 .map-legend svg { display: block; }
 /* the 20 m map: each cell drawn as a sharp square at any zoom */
 .map-20m { image-rendering: crisp-edges; image-rendering: pixelated; }
+/* The street-level page's 400 m cell: the hint under the map, the panel, the popup's link to it */
+.place-hint { margin-top: 0.5rem; }
+.place { margin: 1.2rem 0 1.6rem; scroll-margin-top: 1rem; }
+.place h2 { margin-bottom: 0.4rem; }
+.place-text { line-height: 1.6; margin: 0 0 0.6rem; max-width: 52rem; }
+.place .chart-block { margin: 0.8rem 0 1rem; }
+.link-button { background: none; border: 0; padding: 0; margin-top: 0.3rem; font: inherit; color: var(--link, #1b64be);
+  text-decoration: underline; cursor: pointer; }
 /* the transparency slider, at the foot of the layers box */
 .map-transparency { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; padding-top: 0.4rem;
                     border-top: 1px solid #ddd; }

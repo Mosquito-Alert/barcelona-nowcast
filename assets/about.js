@@ -30,6 +30,7 @@
           .concat([[outlook.folder + "outlook_record.json", "file.outlook_archive"]]) : [])
         .concat(fine ? [["data/map_20m.json", "file.map_20m"], [fine.geotiff, (fine.bands || []).includes("presence_mean") ? "file.map_20m_tif" : "file.map_20m_tif_catch"],
                         [fine.folder + "map_record.json", "file.map_20m_archive"]] : [])
+        .concat(fine && fine.cells && fine.cells.file ? [[fine.cells.file, "file.map_20m_cells"]] : [])
         .concat(hind ? [["data/hindcast_citywide.csv", "file.hindcast_citywide"], ["data/hindcast_season.csv", "file.hindcast_season"],
                         [`archive/hindcasts/${hind.year}/${P.iso(P.day(hind.models_as_of))}/hindcast_record.json`, "file.hindcast_archive"]] : []);
       document.getElementById("files").innerHTML = files.map(([href, key]) =>

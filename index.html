@@ -14,27 +14,44 @@
   <h1 data-i18n="city.title"></h1>
   <p class="lede" data-i18n="city.lede"></p>
   <p class="status" id="status"></p>
-  <div class="controls" id="year-control" hidden>
-    <label class="control"><span data-i18n="w.year"></span><select id="year"></select></label>
-  </div>
-  <section class="tiles" id="tiles" aria-live="polite"></section>
+  <section id="today-block" hidden>
+    <h2 class="section-title" id="today-title"></h2>
+    <div class="tiles" id="tiles" aria-live="polite"></div>
+  </section>
   <section class="chart-block" id="hourly-block" hidden>
-    <h2 data-i18n="hourly.title"></h2>
+    <h2 class="section-title" data-i18n="hourly.title"></h2>
     <p class="sub" id="hourly-sub"></p>
     <div class="chart" id="chart-hourly"></div>
     <p class="note" id="hourly-days"></p>
   </section>
-  <section class="tiles solo" id="season-tile" hidden></section>
-  <section class="chart-block">
-    <h2 id="catch-title"></h2>
-    <p class="sub" id="catch-sub"></p>
-    <div class="chart" id="chart-catch"></div>
+  <!-- The seasons: the year of the newest day of the series, then the year before it. -->
+  <section class="season" id="season-cur" hidden>
+    <h2 class="section-title" id="cur-title"></h2>
+    <div class="chart-block">
+      <h3 class="chart-title" id="cur-catch-title"></h3>
+      <p class="sub" id="cur-catch-sub"></p>
+      <div class="chart" id="cur-chart-catch"></div>
+    </div>
+    <div class="chart-block">
+      <h3 class="chart-title" id="cur-presence-title"></h3>
+      <p class="sub" id="cur-presence-sub"></p>
+      <div class="chart" id="cur-chart-presence"></div>
+      <p class="note" data-i18n="typical_year"></p>
+    </div>
   </section>
-  <section class="chart-block">
-    <h2 id="presence-title"></h2>
-    <p class="sub" id="presence-sub"></p>
-    <div class="chart" id="chart-presence"></div>
-    <p class="note" data-i18n="typical_year"></p>
+  <section class="season" id="season-prev" hidden>
+    <h2 class="section-title" id="prev-title"></h2>
+    <div class="chart-block">
+      <h3 class="chart-title" id="prev-catch-title"></h3>
+      <p class="sub" id="prev-catch-sub"></p>
+      <div class="chart" id="prev-chart-catch"></div>
+    </div>
+    <div class="chart-block">
+      <h3 class="chart-title" id="prev-presence-title"></h3>
+      <p class="sub" id="prev-presence-sub"></p>
+      <div class="chart" id="prev-chart-presence"></div>
+      <p class="note" id="prev-note" hidden></p>
+    </div>
   </section>
   <section class="prose">
     <h2 data-i18n="read.title"></h2>

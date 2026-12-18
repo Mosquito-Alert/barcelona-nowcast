@@ -225,6 +225,8 @@
   //    ref [{date, mean}] or null (drawn in grey), day (a date to mark) or null, tip (row => text), height,
   //    prov and refProv: the provisional days of the series and of the reference, drawn dashed after the last
   //    day of each, with a lighter band; their tips say they are provisional.
+  //    xDomain [from, to] (Dates) and yMax: fixed axes, so that charts drawn one above the other can be compared
+  //    (the city page's seasons); by default the axes follow the data.
   P.seriesChart = function (el, o) {
     const width = Math.max(300, Math.floor(el.clientWidth || 640));
     const color = P.COLOR[o.measure];
@@ -233,7 +235,7 @@
     // the dashed stretch starts at the last day of the series, so that it joins the solid line
     const joined = prov.length && rows.length ? [rows[rows.length - 1], ...prov] : prov;
     const all = rows.concat(prov);
-    const span = all.length ? (all[all.length - 1].date - all[0].date) / 864e5 : 0;
+    const span = o.xDomain ? (o.xDomain[1] - o.xDomain[0]) / 864e5 : all.length ? (all[all.length - 1].date - all[0].date) / 864e5 : 0;
     const marks = [Plot.ruleY([0], { stroke: "#cccccc" })];
     if (o.season && o.season.threshold != null)
       marks.push(Plot.ruleY([o.season.threshold], { stroke: P.INK2, strokeWidth: 1, strokeDasharray: "4,3" }));
@@ -267,9 +269,10 @@
     const chart = Plot.plot({
       width, height: o.height || 250, marginLeft: 46, marginRight: 14, marginTop: 24, marginBottom: 28,
       style: { fontFamily: "inherit", fontSize: "12px", color: P.INK2, overflow: "visible" },
-      x: { type: "utc", label: null, ...(monthly ? { ticks: d3.utcMonth.every(width < 560 ? 2 : 1), tickFormat: P.fmtMonth }
+      x: { type: "utc", label: null, ...(o.xDomain ? { domain: o.xDomain } : {}),
+           ...(monthly ? { ticks: d3.utcMonth.every(width < 560 ? 2 : 1), tickFormat: P.fmtMonth }
                                                   : { ticks: 6, tickFormat: P.fmtDayShort }) },
-      y: { label: null, grid: true, nice: true, zero: true,
+      y: { label: null, grid: true, nice: true, zero: true, ...(o.yMax > 0 ? { domain: [0, o.yMax] } : {}),
            tickFormat: o.measure === "presence" ? (x) => P.fmtPct(x, 0) : (x) => P.fmtNum(x, Number.isInteger(x) ? 0 : 1) },
       marks,
     });

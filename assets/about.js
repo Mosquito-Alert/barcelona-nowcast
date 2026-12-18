@@ -1,14 +1,16 @@
-/* The about page: the files to download (with the newest outlook's and 20 m map's), the newest data of each source,
-   and the recent runs. */
+/* The about page: the files to download (with the newest outlook's, 20 m map's and hindcast's), the newest data of
+   each source, and the recent runs. */
 (function () {
   "use strict";
   const P = window.Portal, t = P.t;
   P.frame("about.html", "about.title");
 
   Promise.all([P.json("data/latest.json"), P.csv("data/runs.csv"), P.json("data/outlook.json").catch(() => null),
-              P.json("data/map_20m.json").catch(() => null)])
-    .then(([latest, runs, outlook, m20]) => {
+              P.json("data/map_20m.json").catch(() => null), P.csv("data/hindcast_season.csv").catch(() => [])])
+    .then(([latest, runs, outlook, m20, hindSeason]) => {
       const fine = m20 && m20.by_year && m20.by_year.length ? m20.by_year[m20.by_year.length - 1] : null;
+      // the newest year's hindcast, for the link to its record
+      const hind = hindSeason.length && hindSeason[hindSeason.length - 1].models_as_of ? hindSeason[hindSeason.length - 1] : null;
       P.status(document.getElementById("status"), latest);
       const years = latest.years;
       const issue = P.day(latest.issue_date);
@@ -26,7 +28,9 @@
           .concat(outlook.typical_year ? [["data/outlook_typical_year.csv", "file.outlook_typical_year"]] : [])
           .concat([[outlook.folder + "outlook_record.json", "file.outlook_archive"]]) : [])
         .concat(fine ? [["data/map_20m.json", "file.map_20m"], [fine.geotiff, (fine.bands || []).includes("presence_mean") ? "file.map_20m_tif" : "file.map_20m_tif_catch"],
-                        [fine.folder + "map_record.json", "file.map_20m_archive"]] : []);
+                        [fine.folder + "map_record.json", "file.map_20m_archive"]] : [])
+        .concat(hind ? [["data/hindcast_citywide.csv", "file.hindcast_citywide"], ["data/hindcast_season.csv", "file.hindcast_season"],
+                        [`archive/hindcasts/${hind.year}/${P.iso(P.day(hind.models_as_of))}/hindcast_record.json`, "file.hindcast_archive"]] : []);
       document.getElementById("files").innerHTML = files.map(([href, key]) =>
         `<dt><a href="${P.dataUrl(href)}">${href.replace(/^data\//, "")}</a></dt><dd>${t(key)}</dd>`).join("");
 

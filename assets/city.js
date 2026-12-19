@@ -2,18 +2,32 @@
    probability of presence, and the season with today's activity level), the forecast (today and tomorrow hour by
    hour, with their peak hours; the six days after today, hour by hour; the seasonal outlook, assets/outlook.js), and
    the hindcast (this season and the one before, estimated afterwards with the newest models: this season's each
-   week, continued by the days issued since). A part with nothing to show is hidden. */
+   week, continued by the days issued since). A part with nothing to show is hidden. The measures are the region's
+   (assets/region.js: Barcelona's catch and presence; a region of the temporal tier, the catch of one smart trap), and so
+   is the season's rule (Barcelona's, on the catch; none in a region of the temporal tier). */
 (function () {
   "use strict";
   const P = window.Portal, t = P.t;
   const $ = (id) => document.getElementById(id);
+  const R = P.REGION, measures = R.measures, seasonMeasure = R.season_measure || null;
+  // The chart blocks of each season, one per measure (the season's note under the last, and under this season's the
+  // note on the typical year), and a reading paragraph for each measure: written before the frame fills in the words.
+  const seasonBlocks = (prefix) => measures.map((m, i) =>
+    `<div class="chart-block">\n        <h4 class="chart-title" id="${prefix}-${m}-title"></h4>\n` +
+    `        <p class="sub" id="${prefix}-${m}-sub"></p>\n        <div class="chart" id="${prefix}-chart-${m}"></div>\n` +
+    (i === measures.length - 1 ? `        <p class="note" id="${prefix}-note"></p>\n` +
+      (prefix === "cur" ? '        <p class="note" data-i18n="typical_year"></p>\n' : "") : "") + "      </div>").join("\n      ");
+  $("cur-blocks").outerHTML = seasonBlocks("cur");
+  $("prev-blocks").outerHTML = seasonBlocks("prev");
+  $("read-measures").outerHTML = measures.map((m) => `<p data-i18n-html="read.${m}_html"></p>`).join("\n    ");
   P.frame("index.html", "city.title");
 
-  // Only latest.json, the series and the season are needed. Without the provisional days the charts end with the last
+  // Only latest.json, the series and the season (where the region has a season's rule) are needed. Without the provisional days the charts end with the last
   // day of the series; without the hourly forecast its two sections stay hidden; so does the outlook without its
   // files. Without this year's hindcast its season is drawn from the days as issued; without last year's, it is hidden.
   const optional = (path) => P.csv(path).catch(() => []);
-  Promise.all([P.json("data/latest.json"), P.csv("data/series_citywide.csv"), P.csv("data/season.csv"),
+  Promise.all([P.json("data/latest.json"), P.csv("data/series_citywide.csv"),
+               seasonMeasure ? P.csv("data/season.csv") : Promise.resolve([]),
                optional("data/provisional_citywide.csv"), optional("data/hourly_citywide.csv"),
                optional("data/hindcast_citywide.csv"), optional("data/hindcast_season.csv"),
                P.json("data/outlook.json").catch(() => null), optional("data/outlook_citywide.csv"),
@@ -101,12 +115,12 @@
         if (!last) return;
         const html = [];
         const detail = !prov ? "tile.detail" : P.isToday(last.date) ? "tile.detail.today" : "tile.detail.provisional";
-        for (const m of ["catch", "presence"]) {
+        for (const m of measures) {
           const f = P.fmtValue(m);
           html.push(tile(t(`tile.${m}.title`), t(`tile.${m}.label`), f(last[m + "_mean"]),
                          t(detail, { lo: f(last[m + "_q05"]), hi: f(last[m + "_q95"]) }), P.COLOR[m]));
         }
-        html.push(seasonTile(last));
+        if (seasonMeasure) html.push(seasonTile(last));
         $("today-title").textContent = P.dayWord(last.date);
         $("tiles").innerHTML = html.join("");
       }
@@ -134,7 +148,8 @@
         return t("hindcast.note.current", { made, asof }) + (s && s.issued_days > 0 ? " " + t("hindcast.note.after") : "");
       }
 
-      // One season's section (prefix "cur" or "prev"): its heading, its two charts, the season's start and end marked.
+      // One season's section (prefix "cur" or "prev"): its heading, a chart for each measure, the season's start and end
+      // marked (the season's measure also carries its threshold and the sentence on the marks).
       // d: hindcast(y) or issued(y); yMax: the top of each measure's axis.
       function drawSeason(prefix, y, d, prov, yMax) {
         const sec = $("season-" + prefix);
@@ -143,32 +158,34 @@
         const s = d.season;
         const marks = s ? { start: s.started ? s.start : null, end: s.ended ? s.end : null } : null;
         const provSub = prov.length ? " " + t("chart.sub.provisional") : "";
-        const xDomain = [new Date(Date.UTC(y, 0, 1)), new Date(Date.UTC(y, 11, 31))];
+        // the calendar year; for a region whose series begins this year (no season before it to compare with), from
+        // the month of its first day
+        const first = R.first_day ? new Date(R.first_day + "T00:00:00Z") : null;
+        const from = first && y === cur && first.getUTCFullYear() === y ? first.getUTCMonth() : 0;
+        const xDomain = [new Date(Date.UTC(y, from, 1)), new Date(Date.UTC(y, 11, 31))];
         $(prefix + "-title").textContent = t("season.title", { year: y });
-        $(prefix + "-catch-title").textContent = t("chart.catch.title", { year: y });
-        $(prefix + "-presence-title").textContent = t("chart.presence.title", { year: y });
-        $(prefix + "-catch-sub").textContent = t("chart.sub") + provSub + (s && s.started ? " " + t("chart.sub.season") : "");
-        $(prefix + "-presence-sub").textContent = t("chart.sub") + provSub;
-        P.seriesChart($(prefix + "-chart-catch"), {
-          rows: P.pick(d.rows, "catch"), prov: P.pick(prov, "catch"), measure: "catch", xDomain, yMax: yMax.catch,
-          season: marks && { ...marks, threshold: s.threshold }, tip: (r) => P.tipText("catch", r),
-        });
-        P.seriesChart($(prefix + "-chart-presence"), {
-          rows: P.pick(d.rows, "presence"), prov: P.pick(prov, "presence"), measure: "presence", xDomain,
-          yMax: yMax.presence, season: marks, tip: (r) => P.tipText("presence", r),
-        });
+        for (const m of measures) {
+          const own = m === seasonMeasure;
+          $(`${prefix}-${m}-title`).textContent = t(`chart.${m}.title`, { year: y });
+          $(`${prefix}-${m}-sub`).textContent = t("chart.sub") + provSub + (own && s && s.started ? " " + t("chart.sub.season") : "");
+          P.seriesChart($(`${prefix}-chart-${m}`), {
+            rows: P.pick(d.rows, m), prov: P.pick(prov, m), measure: m, xDomain, yMax: yMax[m],
+            season: own ? marks && { ...marks, threshold: s.threshold } : marks, tip: (r) => P.tipText(m, r),
+          });
+        }
         $(prefix + "-note").textContent = seasonNote(y, d);
       }
 
       // Both seasons on the same axes, so that they can be compared: the whole calendar year, and for each measure the
-      // highest upper bound of the two. The provisional days follow this year's series.
+      // highest upper bound of the two. The provisional days follow this year's series. The season before is drawn
+      // from its hindcast, else from its days as issued (a region whose record began before this year).
       function drawSeasons() {
         const curD = hindcast(cur) || issued(cur);
         const last = curD ? curD.rows[curD.rows.length - 1].date : null;
         const prov = inYear(provCity, cur).filter((r) => !last || r.date > last);
-        const seasons = [["cur", cur, curD, prov], ["prev", prev, hindcast(prev), []]];
+        const seasons = [["cur", cur, curD, prov], ["prev", prev, hindcast(prev) || issued(prev), []]];
         const yMax = {};
-        for (const m of ["catch", "presence"])
+        for (const m of measures)
           yMax[m] = d3.max(seasons.flatMap(([, , d, p]) => (d ? d.rows.concat(p) : [])), (r) => r[m + "_q95"]);
         for (const [prefix, y, d, p] of seasons) drawSeason(prefix, y, d, p, yMax);
       }

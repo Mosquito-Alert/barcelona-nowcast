@@ -3,6 +3,7 @@
 (function () {
   "use strict";
   const P = window.Portal, t = P.t;
+  const R = P.REGION, has = (page) => R.pages.includes(page);
   P.frame("about.html", "about.title");
 
   Promise.all([P.json("data/latest.json"), P.csv("data/runs.csv"), P.json("data/outlook.json").catch(() => null),
@@ -15,15 +16,17 @@
       const years = latest.years;
       const issue = P.day(latest.issue_date);
       const issueDir = `archive/as_issued/${P.iso(issue).replace(/-/g, "/")}/`;
+      // the files of the region's pages: the neighbourhoods' and the cells' only where those pages are
+      const barris = has("barris.html"), cells = has("barris.html") || has("map.html");
       const files = [["data/series_citywide.csv", "file.series_citywide"]]
-        .concat(years.map((y) => [`data/series_barris_${y}.csv`, "file.series_barris"]))
-        .concat([["data/provisional_citywide.csv", "file.provisional_citywide"],
-                 ["data/provisional_barris.csv", "file.provisional_barris"]])
-        .concat(latest.hourly ? [["data/hourly_citywide.csv", "file.hourly_citywide"]] : [])
-        .concat([["data/season.csv", "file.season"]])
-        .concat(years.map((y) => [`data/cells_400m_${y}.csv`, "file.cells"]))
-        .concat([["data/geo/barris.geojson", "file.geo_barris"], ["data/geo/cells_400m.geojson", "file.geo_cells"],
-                 ["data/runs.csv", "file.runs"], [issueDir + "run_record.json", "file.archive"]])
+        .concat(barris ? years.map((y) => [`data/series_barris_${y}.csv`, "file.series_barris"]) : [])
+        .concat([["data/provisional_citywide.csv", "file.provisional_citywide"]],
+                barris ? [["data/provisional_barris.csv", "file.provisional_barris"]] : [],
+                latest.hourly ? [["data/hourly_citywide.csv", "file.hourly_citywide"]] : [])
+        .concat(R.season_measure ? [["data/season.csv", "file.season"]] : [])
+        .concat(cells ? years.map((y) => [`data/cells_400m_${y}.csv`, "file.cells"]) : [])
+        .concat(barris ? [["data/geo/barris.geojson", "file.geo_barris"]] : [], cells ? [["data/geo/cells_400m.geojson", "file.geo_cells"]] : [],
+                [["data/runs.csv", "file.runs"], [issueDir + "run_record.json", "file.archive"]])
         .concat(outlook ? [["data/outlook_citywide.csv", "file.outlook_citywide"]]
           .concat(outlook.typical_year ? [["data/outlook_typical_year.csv", "file.outlook_typical_year"]] : [])
           .concat(outlook.figure ? [[outlook.figure, "file.outlook_figure"]] : [])
@@ -39,9 +42,9 @@
       document.getElementById("latest-text").innerHTML =
         t("about.latest_html", { issue: P.fmtDay(latest.issue_date), last: P.fmtDay(latest.last_day) });
       const inp = latest.inputs || {};
-      const rows = ["weather", "mosquito_alert_reports", "smart_traps", "sampling_effort"]
-        .map((k) => [t("input." + k), inp[k] ? P.fmtDay(inp[k]) : "–"])
-        .concat([[t("input.bg"), t("input.bg.value")]]);
+      // the region's inputs; "bg" (the BG-Sentinel collections the count model is calibrated on) has a fixed value
+      const rows = R.inputs.map((k) => (k === "bg" ? [t("input.bg"), t("input.bg.value")]
+                                                     : [t("input." + k), inp[k] ? P.fmtDay(inp[k]) : "–"]));
       document.getElementById("inputs").innerHTML =
         "<tbody>" + rows.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("") + "</tbody>";
 

@@ -3,22 +3,32 @@
 (function () {
   "use strict";
   const STR = window.PORTAL_STRINGS || { en: {} };
-  const LOCALES = { en: "en-GB", ca: "ca-ES", es: "es-ES" };
-  const LANG_NAMES = { en: "English", ca: "Català", es: "Español" };
+  // The region (assets/region.js) and its words (assets/i18n.region.js), which come before the shared ones. Without
+  // the region's file the pages are Barcelona's.
+  const R = window.PORTAL_REGION || {
+    id: "barcelona", tz: "Europe/Madrid", data: "../barcelona-nowcast-data/", languages: Object.keys(STR),
+    pages: ["index.html", "barris.html", "map.html", "about.html"], measures: ["catch", "presence"],
+    season_measure: "catch", inputs: ["weather", "mosquito_alert_reports", "smart_traps", "sampling_effort", "bg"],
+  };
+  const RSTR = window.PORTAL_REGION_STRINGS || {};
+  const LANGS = (R.languages || Object.keys(STR)).filter((l) => STR[l] || RSTR[l]);
+  const LOCALES = { en: "en-GB", ca: "ca-ES", es: "es-ES", el: "el-GR" };
+  const LANG_NAMES = { en: "English", ca: "Català", es: "Español", el: "Ελληνικά" };
   const P = (window.Portal = {});
+  P.REGION = R;
 
   // ---- language: ?lang= in the address, then the reader's last choice, then the browser's, then English ----
   function chooseLang() {
     const q = new URLSearchParams(location.search).get("lang");
-    if (q && STR[q]) { try { localStorage.setItem("portal-lang", q); } catch (e) { /* private mode */ } return q; }
+    if (q && LANGS.includes(q)) { try { localStorage.setItem("portal-lang", q); } catch (e) { /* private mode */ } return q; }
     let saved = null;
     try { saved = localStorage.getItem("portal-lang"); } catch (e) { /* private mode */ }
-    if (saved && STR[saved]) return saved;
+    if (saved && LANGS.includes(saved)) return saved;
     for (const l of navigator.languages || [navigator.language || "en"]) {
       const k = String(l).slice(0, 2).toLowerCase();
-      if (STR[k]) return k;
+      if (LANGS.includes(k)) return k;
     }
-    return "en";
+    return LANGS.includes("en") ? "en" : LANGS[0];
   }
   P.lang = chooseLang();
   P.locale = LOCALES[P.lang] || "en-GB";
@@ -30,21 +40,25 @@
       const a = ELIDE[art.toLowerCase()];
       return (art[0] === art[0].toUpperCase() ? a[0].toUpperCase() + a.slice(1) : a) + tags + n;
     });
+  // a word: the region's in the reader's language, the shared one, then the same in English, then the key itself
+  const lookup = (key) => (RSTR[P.lang] && RSTR[P.lang][key]) ?? (STR[P.lang] && STR[P.lang][key]) ??
+    (RSTR.en && RSTR.en[key]) ?? (STR.en && STR.en[key]);
+  P.has = (key) => lookup(key) != null;
   P.t = function (key, vars) {
-    let s = (STR[P.lang] && STR[P.lang][key]) ?? (STR.en && STR.en[key]) ?? key;
+    let s = lookup(key) ?? key;
     if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars && vars[k] != null ? vars[k] : m));
     return P.lang === "ca" ? elide(s) : s;
   };
   const t = P.t;
 
-  // ---- formats: every day is a date in Barcelona, held as midnight UTC so that no time zone shifts it ----
+  // ---- formats: every day is a date in the region (Barcelona), held as midnight UTC so that no time zone shifts it ----
   const dLong = new Intl.DateTimeFormat(P.locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const dShort = new Intl.DateTimeFormat(P.locale, { day: "numeric", month: "short", timeZone: "UTC" });
   const dMonth = new Intl.DateTimeFormat(P.locale, { month: "short", timeZone: "UTC" });
   P.day = (s) => (s instanceof Date ? s : s ? new Date(String(s).slice(0, 10) + "T00:00:00Z") : null);
   P.iso = (d) => d.toISOString().slice(0, 10);
-  // today in Barcelona, as a day held like the others (YYYY-MM-DD)
-  const bcnToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" });
+  // today in the region, as a day held like the others (YYYY-MM-DD)
+  const bcnToday = new Intl.DateTimeFormat("en-CA", { timeZone: R.tz, year: "numeric", month: "2-digit", day: "2-digit" });
   P.isToday = (d) => !!d && P.iso(P.day(d)) === bcnToday.format(new Date());
   P.isYesterday = (d) => !!d && P.iso(new Date(+P.day(d) + 864e5)) === bcnToday.format(new Date());
   P.fmtDay = (d) => (d ? dLong.format(P.day(d)) : "");
@@ -56,8 +70,8 @@
   // the same without the month (a narrow chart's day labels)
   const dWeekDay = new Intl.DateTimeFormat(P.locale, { weekday: "short", day: "numeric", timeZone: "UTC" });
   P.fmtWeekdayDay = (d) => (d ? dWeekDay.format(P.day(d)) : "");
-  // an instant as the time of day in Barcelona (07:00)
-  const hourFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  // an instant as the time of day in the region (07:00)
+  const hourFmt = new Intl.DateTimeFormat("en-GB", { timeZone: R.tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   P.fmtHour = (d) => hourFmt.format(d);
   P.fmtMonth = (d) => dMonth.format(d);
   P.fmtNum = (x, digits) =>
@@ -94,8 +108,8 @@
     return o;
   }
   // The data are published in a repository of their own, served beside the site
-  // (labs.mosquitoalert.com/barcelona-nowcast-data/); paths below are relative to it.
-  P.DATA = "../barcelona-nowcast-data/";
+  // (labs.mosquitoalert.com/barcelona-nowcast-data/; a region's in its own); paths below are relative to it.
+  P.DATA = R.data;
   P.dataUrl = (path) => P.DATA + path;
   P.csv = (path) => d3.csv(P.dataUrl(path), { cache: "no-cache" }, parseRow);
   P.json = (path) =>
@@ -114,8 +128,9 @@
 
   // ---- page frame ----
   // The pages by spatial scale (John, 18 December 2026: the seasonal outlook is in the city page's forecast, no longer a
-  // page of its own; outlook.html sends the reader there).
-  const PAGES = [["index.html", "nav.city"], ["barris.html", "nav.barris"], ["map.html", "nav.map"], ["about.html", "nav.about"]];
+  // page of its own; outlook.html sends the reader there), those of the region only.
+  const PAGES = [["index.html", "nav.city"], ["barris.html", "nav.barris"], ["map.html", "nav.map"], ["about.html", "nav.about"]]
+    .filter(([href]) => R.pages.includes(href));
   P.frame = function (page, titleKey) {
     document.documentElement.lang = P.lang;
     const head = document.createElement("header");
@@ -123,7 +138,7 @@
     const nav = PAGES.map(([href, key]) =>
       `<a href="${href}"${href === page ? ' aria-current="page"' : ""}>${t(key)}</a>`).join("");
     // The languages as links (EN CA ES), each in its own language; a click keeps the page and its choices.
-    const langs = Object.keys(STR);
+    const langs = LANGS;
     const picker = langs.length > 1
       ? `<nav class="lang-switch" aria-label="${t("lang.label")}">` +
         langs.map((l) => `<a href="?lang=${l}" data-lang="${l}" lang="${l}" hreflang="${l}" title="${LANG_NAMES[l] || l}"` +
@@ -152,10 +167,20 @@
     }));
     const foot = document.createElement("footer");
     foot.className = "site-footer";
-    foot.innerHTML = `<div class="inner">${t("footer_html")}</div>`;
+    foot.innerHTML = `<div class="inner">${t("footer_html")}</div>` +
+      // The funders' statement with their logos (John, 19 December 2026), where the region's settings ask for it: the
+      // ERC's logo as published, and the EU's "Funded by the European Union" emblem in its positive version (the
+      // Commission's file, EN_FundedbytheEU_RGB_POS), its flag over 1 cm high as the EU's rules ask.
+      (R.funding_footer
+        ? `<div class="inner funding"><div class="funding-logos">` +
+          `<img src="assets/img/erc-funded-by-eu.png" width="186" height="80" alt="${t("footer.funding.erc_alt")}">` +
+          `<img src="assets/img/funded-by-eu.png" width="224" height="50" alt="${t("footer.funding.eu_alt")}">` +
+          `</div><p>${t("footer.funding")}</p></div>`
+        : "");
     document.body.append(foot);
-    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
-    document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+    // a word the region sets to "" hides its element (a paragraph that does not apply there)
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); el.hidden ||= el.textContent === ""; });
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); el.hidden ||= el.innerHTML === ""; });
     document.title = (titleKey ? t(titleKey).replace(/\{\w+\}/g, "").replace(/[,:]\s*$/, "").trim() + " · " : "") + t("site.name");
   };
   P.fail = function (err) {
@@ -201,10 +226,12 @@
   P.INK = "#191919";
   P.INK2 = "#666666";
   P.COLOR = { catch: "#257de0", presence: "#f47230" };
+  P.COLOR.smart_trap_catch = P.COLOR.catch;                   // a smart trap's catch: a catch
   P.RAMP = {
     catch: ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"],
     presence: ["#fde3d3", "#f9b48d", "#f47230", "#c4511a", "#8a3510"],
   };
+  P.RAMP.smart_trap_catch = P.RAMP.catch;
   // A round top for the colour scale, a little above the 99th percentile of the values shown.
   P.niceTop = function (values) {
     const v = values.filter((x) => x != null && !isNaN(x)).sort(d3.ascending);
@@ -327,7 +354,7 @@
     return chart;
   };
   P.tipText = (measure, d, extra) =>
-    t(measure === "presence" ? "tip.presence" : "tip.catch", {
+    t(P.has("tip." + measure) ? "tip." + measure : measure === "presence" ? "tip.presence" : "tip.catch", {
       date: P.fmtDay(d.date), value: P.fmtValue(measure)(d.mean), lo: P.fmtValue(measure)(d.lo), hi: P.fmtValue(measure)(d.hi),
     }) + (extra ? "\n" + extra : "");
   P.pick = (rows, measure) =>

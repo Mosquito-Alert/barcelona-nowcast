@@ -59,39 +59,19 @@
     <!-- this season: its newest hindcast and the days issued after it (or, until there is one, the days as issued) -->
     <section class="season" id="season-cur" hidden>
       <h3 class="section-title" id="cur-title"></h3>
-      <div class="chart-block">
-        <h4 class="chart-title" id="cur-catch-title"></h4>
-        <p class="sub" id="cur-catch-sub"></p>
-        <div class="chart" id="cur-chart-catch"></div>
-      </div>
-      <div class="chart-block">
-        <h4 class="chart-title" id="cur-presence-title"></h4>
-        <p class="sub" id="cur-presence-sub"></p>
-        <div class="chart" id="cur-chart-presence"></div>
-        <p class="note" id="cur-note"></p>
-        <p class="note" data-i18n="typical_year"></p>
-      </div>
+      <!-- a chart block for each measure of the region (assets/region.js), written by city.js -->
+      <template id="cur-blocks"></template>
     </section>
     <!-- the season before, from its hindcast -->
     <section class="season" id="season-prev" hidden>
       <h3 class="section-title" id="prev-title"></h3>
-      <div class="chart-block">
-        <h4 class="chart-title" id="prev-catch-title"></h4>
-        <p class="sub" id="prev-catch-sub"></p>
-        <div class="chart" id="prev-chart-catch"></div>
-      </div>
-      <div class="chart-block">
-        <h4 class="chart-title" id="prev-presence-title"></h4>
-        <p class="sub" id="prev-presence-sub"></p>
-        <div class="chart" id="prev-chart-presence"></div>
-        <p class="note" id="prev-note"></p>
-      </div>
+      <template id="prev-blocks"></template>
     </section>
   </section>
   <section class="prose">
     <h2 data-i18n="read.title"></h2>
-    <p data-i18n-html="read.catch_html"></p>
-    <p data-i18n-html="read.presence_html"></p>
+    <!-- a paragraph for each measure of the region, written by city.js -->
+    <template id="read-measures"></template>
     <p data-i18n-html="read.season_html"></p>
     <p id="read-level" hidden></p>
     <p data-i18n-html="read.hourly_html"></p>
@@ -104,7 +84,9 @@
 <noscript><p style="max-width:40rem;margin:2rem auto">This site draws its charts and maps with JavaScript. <span lang="ca">Aquest lloc dibuixa els gràfics i els mapes amb JavaScript.</span> <span lang="es">Este sitio dibuja sus gráficos y mapas con JavaScript.</span></p></noscript>
 <script src="assets/vendor/d3.min.js"></script>
 <script src="assets/vendor/plot.umd.min.js"></script>
+<script src="assets/region.js"></script>
 <script src="assets/i18n.js"></script>
+<script src="assets/i18n.region.js"></script>
 <script src="assets/portal.js"></script>
 <script src="assets/outlook.js"></script>
 <script src="assets/city.js"></script>

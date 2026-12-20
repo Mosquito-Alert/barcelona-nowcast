@@ -114,7 +114,7 @@
     const lastBy = new Map(last.map((r) => [+r.date, r.catch]));
     const f = P.fmtCatch;
     const tip = (r) => {
-      const lines = [t("outlook.tip.week", { from: P.fmtDayShort(r.window_start), to: P.fmtDay(r.date) }),
+      const lines = [t("outlook.tip.week", { from: P.fmtDayFrom(r.window_start, r.date), to: P.fmtDay(r.date) }),
                      t("outlook.tip.outlook", { value: f(r.catch_mean) })];
       lines.push(r.days_seas5 > 0 ? t("outlook.tip.weather", { lo: f(r.catch_w05), hi: f(r.catch_w95) }) : t("outlook.tip.continuation"));
       lines.push(t("outlook.tip.models", { lo: f(r.catch_q05), hi: f(r.catch_q95) }));

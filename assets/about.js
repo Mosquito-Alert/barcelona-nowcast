@@ -6,9 +6,12 @@
   const R = P.REGION, has = (page) => R.pages.includes(page);
   P.frame("about.html", "about.title");
 
+  // the presence model's municipalities and 100 m map, on the sites of other regions (regions/pages)
+  const spatialPages = has("municipalities.html") || has("map100.html");
   Promise.all([P.json("data/latest.json"), P.csv("data/runs.csv"), P.json("data/outlook.json").catch(() => null),
-              P.json("data/map_20m.json").catch(() => null), P.csv("data/hindcast_season.csv").catch(() => [])])
-    .then(([latest, runs, outlook, m20, hindSeason]) => {
+              P.json("data/map_20m.json").catch(() => null), P.csv("data/hindcast_season.csv").catch(() => []),
+              spatialPages ? P.json("data/spatial.json").catch(() => null) : null])
+    .then(([latest, runs, outlook, m20, hindSeason, spatial]) => {
       const fine = m20 && m20.by_year && m20.by_year.length ? m20.by_year[m20.by_year.length - 1] : null;
       // the newest year's hindcast, for the link to its record
       const hind = hindSeason.length && hindSeason[hindSeason.length - 1].models_as_of ? hindSeason[hindSeason.length - 1] : null;
@@ -35,7 +38,11 @@
                         [fine.folder + "map_record.json", "file.map_20m_archive"]] : [])
         .concat(fine && fine.cells && fine.cells.file ? [[fine.cells.file, "file.map_20m_cells"]] : [])
         .concat(hind ? [["data/hindcast_citywide.csv", "file.hindcast_citywide"], ["data/hindcast_season.csv", "file.hindcast_season"],
-                        [`archive/hindcasts/${hind.year}/${P.iso(P.day(hind.models_as_of))}/hindcast_record.json`, "file.hindcast_archive"]] : []);
+                        [`archive/hindcasts/${hind.year}/${P.iso(P.day(hind.models_as_of))}/hindcast_record.json`, "file.hindcast_archive"]] : [])
+        // the pages of other regions: the Mosquito Alert reports; the municipalities and the 100 m map
+        .concat(has("reports.html") ? [["data/reports_ma.csv", "file.reports_ma"], ["data/reports_ma.json", "file.reports_ma_info"]] : [])
+        .concat(spatial ? [["data/municipalities.csv", "file.municipalities"], ["data/geo/municipalities.geojson", "file.geo_municipalities"],
+                           [spatial[Object.keys(spatial).find((k) => /^map_\d+m$/.test(k))].geotiff, "file.map_100m_tif"], ["data/spatial.json", "file.spatial"]] : []);
       document.getElementById("files").innerHTML = files.map(([href, key]) =>
         `<dt><a href="${P.dataUrl(href)}">${href.replace(/^data\//, "")}</a></dt><dd>${t(key)}</dd>`).join("");
 
@@ -52,7 +59,7 @@
       document.getElementById("runs").innerHTML =
         `<thead><tr><th>${t("runs.started")}</th><th>${t("runs.outcome")}</th><th>${t("runs.days")}</th><th>${t("runs.note")}</th></tr></thead>` +
         "<tbody>" + recent.map((r) => {
-          const days = r.days ? t("runs.days.value", { n: r.days, first: P.fmtDayShort(r.first_day), last: P.fmtDay(r.last_day) }) : "";
+          const days = r.days ? t("runs.days.value", { n: r.days, first: P.fmtDayFrom(r.first_day, r.last_day), last: P.fmtDay(r.last_day) }) : "";
           const note = (r.note || "").replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
           return `<tr><td>${r.started}</td><td>${t("outcome." + r.outcome)}</td><td>${days}</td><td>${note}</td></tr>`;
         }).join("") + "</tbody>";

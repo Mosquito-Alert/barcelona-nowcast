@@ -65,6 +65,9 @@
   // a day as the tiles name it: "Today", "Yesterday", or its date
   P.dayWord = (d) => (P.isToday(d) ? t("day.today") : P.isYesterday(d) ? t("day.yesterday") : P.fmtDay(d));
   P.fmtDayShort = (d) => (d ? dShort.format(P.day(d)) : "");
+  // the first day of a range ending on `last`: without its year when the year is the same (a range across years
+  // names both)
+  P.fmtDayFrom = (d, last) => (d && last && P.day(d).getUTCFullYear() !== P.day(last).getUTCFullYear() ? P.fmtDay(d) : P.fmtDayShort(d));
   const dWeek = new Intl.DateTimeFormat(P.locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
   P.fmtDayWeek = (d) => (d ? dWeek.format(P.day(d)) : "");
   // the same without the month (a narrow chart's day labels)
@@ -93,7 +96,7 @@
   P.fmtTop = (measure, x) => (measure === "presence" ? P.fmtPct(x, 0) : P.fmtNum(x, Number.isInteger(x) ? 0 : 1));
 
   // ---- data: the CSV files keep codes as text, days as dates, TRUE/FALSE as booleans, the rest as numbers ----
-  const TEXT_COLS = new Set(["barri", "grid_ID", "district", "run", "started", "outcome", "note", "basis", "name"]);
+  const TEXT_COLS = new Set(["barri", "grid_ID", "district", "run", "started", "outcome", "note", "basis", "name", "muni"]);
   function parseRow(r) {
     const o = {};
     for (const k in r) {
@@ -128,8 +131,10 @@
 
   // ---- page frame ----
   // The pages by spatial scale (John, 18 December 2026: the seasonal outlook is in the city page's forecast, no longer a
-  // page of its own; outlook.html sends the reader there), those of the region only.
-  const PAGES = [["index.html", "nav.city"], ["barris.html", "nav.barris"], ["map.html", "nav.map"], ["about.html", "nav.about"]]
+  // page of its own; outlook.html sends the reader there), those of the region only. The municipalities, the 100 m map
+  // and the Mosquito Alert reports are pages of other regions (regions/pages; John, 19 December 2026).
+  const PAGES = [["index.html", "nav.city"], ["barris.html", "nav.barris"], ["municipalities.html", "nav.municipalities"],
+                 ["map.html", "nav.map"], ["map100.html", "nav.map100"], ["reports.html", "nav.reports"], ["about.html", "nav.about"]]
     .filter(([href]) => R.pages.includes(href));
   P.frame = function (page, titleKey) {
     document.documentElement.lang = P.lang;
@@ -211,14 +216,22 @@
     });
   };
 
-  // ---- the background map: the ICGC's grey standard map (CC BY 4.0), faded so that the data's colours stay clear ----
-  P.baseMap = function (id) {
+  // ---- the background map: the ICGC's grey standard map (CC BY 4.0), faded so that the data's colours stay clear; ----
+  // ---- outside Catalonia (the region's basemap "osm"), OpenStreetMap's standard map in grey, faded likewise ----
+  // opts.minZoom: how far out the reader may zoom (a province needs more than a city).
+  P.baseMap = function (id, opts = {}) {
     const map = L.map(id, { scrollWheelZoom: false, zoomSnap: 0.25, zoomControl: false });
     L.control.zoom({ zoomInTitle: t("map.zoom_in"), zoomOutTitle: t("map.zoom_out") }).addTo(map);
     map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-    L.tileLayer("https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/estandard-gris/MON3857NW/{z}/{x}/{y}.png", {
-      maxZoom: 18, minZoom: 10, opacity: 0.5, attribution: t("map.attribution_html"),
-    }).addTo(map);
+    if (R.basemap === "osm")
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18, minZoom: opts.minZoom ?? 6, opacity: 0.5, className: "basemap-grey",
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }).addTo(map);
+    else
+      L.tileLayer("https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/estandard-gris/MON3857NW/{z}/{x}/{y}.png", {
+        maxZoom: 18, minZoom: opts.minZoom ?? 10, opacity: 0.5, attribution: t("map.attribution_html"),
+      }).addTo(map);
     return map;
   };
 

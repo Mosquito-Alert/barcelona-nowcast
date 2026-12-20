@@ -5,7 +5,7 @@ for each of its 73 neighbourhoods and, averaged over the year's days, for square
 [labs.mosquitoalert.com/barcelona-nowcast](https://labs.mosquitoalert.com/barcelona-nowcast/), shows them as
 charts and maps, in English, Catalan and Spanish. This repository holds the site's code; every estimate it has published is in
 [Mosquito-Alert/barcelona-nowcast-data](https://github.com/Mosquito-Alert/barcelona-nowcast-data), with a
-description of each file. The site is a preview: it is still being built, and its pages and wording may change.
+description of each file.
 
 The estimates come from the models of the article *Nowcasting, Hindcasting, and Forecasting Urban Vector
 Mosquitoes for Public Health Decision-Making* (Palmer et al., submitted), run every morning on the newest data:

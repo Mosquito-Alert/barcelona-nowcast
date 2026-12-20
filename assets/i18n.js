@@ -1,10 +1,13 @@
 /* The portal's words, by language. The pages use the keys; a key missing in a language falls back to English.
    Placeholders in braces ({day}) are filled in by the pages. Keys ending in _html may hold markup.
-   While "preview_html" is not empty, every page shows it above the header (and the pages carry a noindex tag). */
+   While "preview_html" is not empty, every page shows it above the header. Barcelona's site is no longer a preview
+   (John, 21 December 2026): the line is empty here, and its pages are open to search engines. The regions' sites
+   are previews: their line is in regions/i18n.t1.js, and scripts/regions/build_portal.sh keeps their pages out of
+   search engines. */
 window.PORTAL_STRINGS = {
   en: {
     "site.name": "Barcelona mosquito nowcast",
-    "preview_html": "<strong>Preview.</strong> This site is new and still being built: its pages and wording may change.",
+    "preview_html": "",
     "nav.city": "City",
     "nav.barris": "Neighbourhoods",
     "nav.map": "Street level",
@@ -246,7 +249,7 @@ window.PORTAL_STRINGS = {
      The ECMWF's weather forecasts are "predicció"; the site's own seasonal outlook is "previsió". */
   ca: {
     "site.name": "Estimació diària de mosquits a Barcelona",
-    "preview_html": "<strong>Versió preliminar.</strong> Aquest lloc és nou i encara s’està construint: les pàgines i els textos poden canviar.",
+    "preview_html": "",
     "nav.city": "Ciutat",
     "nav.barris": "Barris",
     "nav.map": "Carrer",
@@ -486,7 +489,7 @@ window.PORTAL_STRINGS = {
   /* Español. The ECMWF's weather forecasts are "predicción"; the site's own seasonal outlook is "previsión". */
   es: {
     "site.name": "Estimación diaria de mosquitos en Barcelona",
-    "preview_html": "<strong>Versión preliminar.</strong> Este sitio es nuevo y aún está en construcción: sus páginas y textos pueden cambiar.",
+    "preview_html": "",
     "nav.city": "Ciudad",
     "nav.barris": "Barrios",
     "nav.map": "Calle",

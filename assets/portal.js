@@ -96,7 +96,7 @@
   P.fmtTop = (measure, x) => (measure === "presence" ? P.fmtPct(x, 0) : P.fmtNum(x, Number.isInteger(x) ? 0 : 1));
 
   // ---- data: the CSV files keep codes as text, days as dates, TRUE/FALSE as booleans, the rest as numbers ----
-  const TEXT_COLS = new Set(["barri", "grid_ID", "district", "run", "started", "outcome", "note", "basis", "name", "muni"]);
+  const TEXT_COLS = new Set(["barri", "grid_ID", "district", "run", "started", "outcome", "note", "basis", "name", "muni", "cell"]);
   function parseRow(r) {
     const o = {};
     for (const k in r) {

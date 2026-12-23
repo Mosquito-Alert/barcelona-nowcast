@@ -175,12 +175,13 @@
     foot.innerHTML = `<div class="inner">${t("footer_html")}</div>` +
       // The funders' statement with their logos (John, 19 December 2026), where the region's settings ask for it: the
       // ERC's logo as published, and the EU's "Funded by the European Union" emblem in its positive version (the
-      // Commission's file, EN_FundedbytheEU_RGB_POS), its flag over 1 cm high as the EU's rules ask.
+      // Commission's file, EN_FundedbytheEU_RGB_POS), its flag over 1 cm high as the EU's rules ask. The statement names
+      // H-MIP, linked to its website in the page's language, as E4Warning is named (John, 23 December 2026).
       (R.funding_footer
         ? `<div class="inner funding"><div class="funding-logos">` +
           `<img src="assets/img/erc-funded-by-eu.png" width="186" height="80" alt="${t("footer.funding.erc_alt")}">` +
           `<img src="assets/img/funded-by-eu.png" width="224" height="50" alt="${t("footer.funding.eu_alt")}">` +
-          `</div><p>${t("footer.funding")}</p></div>`
+          `</div><p>${t("footer.funding_html")}</p></div>`
         : "");
     document.body.append(foot);
     // a word the region sets to "" hides its element (a paragraph that does not apply there)
